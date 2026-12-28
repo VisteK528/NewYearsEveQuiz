@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#143a2f">
+<title>Pubquiz</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍾</text></svg>">
+<link rel="stylesheet" href="/static/styl.css">
+<style>
+body { min-height: 100dvh; display: flex; flex-direction: column; font-size: 1.0625rem; line-height: 1.4; padding: env(safe-area-inset-top) 0 0; }
+#pasek { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; background: var(--butelka-ciemna); font-weight: 700; min-height: 3rem; }
+#pasek .nazwa { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pasek .pkt { margin-left: auto; white-space: nowrap; }
+#czas { height: 5px; background: #0005; } #czas i { display: block; height: 100%; background: var(--mosiadz); transform-origin: left; }
+#czas.malo i { background: #ef6a4c; }
+main { flex: 1; width: 100%; max-width: 34rem; margin: 0 auto; padding: 1.25rem 1rem 2rem; display: flex; flex-direction: column; gap: 1rem; }
+h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; }
+.pytanie { font-weight: 700; font-size: 1.2rem; line-height: 1.3; } .emoji { font-size: 3rem; line-height: 1.2; } .foto { display: block; max-width: 100%; max-height: 34dvh; margin: 0 auto; border-radius: .9rem; }
+.mniej { opacity: .8; } .srodek { text-align: center; margin: auto 0; display: grid; gap: .8rem; justify-items: center; }
+.guzik { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 3.4rem; padding: .8rem 1.1rem; border-radius: .9rem; font-weight: 800; font-size: 1.1rem; background: var(--mosiadz); color: var(--atrament); text-align: center; }
+.guzik:disabled { opacity: .45; } .guzik.drugi { background: #ffffff1c; color: var(--krem); }
+.guzik.tak { background: var(--dobrze); color: #fff; } .guzik.nie { background: var(--zle); color: #fff; }
+.guzik:focus-visible, .opcja:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.obok { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .6rem; }
+label { font-weight: 700; display: grid; gap: .4rem; }
+input[type=text] { width: 100%; background: var(--krem); color: var(--atrament); border: 0; border-radius: .9rem; padding: .95rem 1rem; font-size: 1.25rem; font-weight: 700; }
+input::placeholder { color: #8b8a78; font-weight: 500; }
+.opcja { display: flex; align-items: center; gap: .9rem; width: 100%; text-align: left; background: var(--krem); color: var(--atrament); border-radius: .9rem; padding: .8rem 1rem; min-height: 3.9rem; font-weight: 700; font-size: 1.12rem; line-height: 1.25; }
+.opcja i { font: 400 1.4rem var(--szyld); color: #a4771b; min-width: 1.5rem; }
+.opcja.wybrana { background: var(--mosiadz); box-shadow: 0 0 0 3px #fff; } .opcja.wybrana i { color: var(--atrament); }
+.opcja small { display: block; font-weight: 500; color: var(--atrament-2); font-size: .92rem; }
+.opcja .ikona { font-size: 1.7rem; line-height: 1; }
+#druzynowa { background: #0000003d; border-radius: .9rem; padding: .8rem 1rem; } #druzynowa b { overflow-wrap: anywhere; }
+.duze { font: 400 5rem/1 var(--szyld); } .duze.dobrze { color: #7fdca6; } .duze.zle { color: #ff8d72; }
+.ramka { background: #0000003d; border-radius: .9rem; padding: 1rem; display: grid; gap: .5rem; }
+.wiersz { display: flex; gap: .7rem; align-items: center; } .wiersz > :last-child { margin-left: auto; } .wiersz.moj { color: var(--mosiadz); font-weight: 800; }
+.wiersz button { padding: .45rem .8rem; background: #ffffff1c; border-radius: .6rem; font-weight: 700; font-size: .95rem; min-height: 2.5rem; }
+.grupa { font-weight: 800; color: var(--mosiadz); margin-top: .4rem; }
+input[type=range] { width: 100%; height: 2.6rem; accent-color: var(--mosiadz); }
+#pilot { position: sticky; bottom: 0; background: var(--butelka-ciemna); padding: .6rem .8rem calc(.6rem + env(safe-area-inset-bottom)); }
+#pilot .obok { max-width: 34rem; margin: 0 auto; } #pilot button { min-height: 2.9rem; border-radius: .7rem; background: #ffffff1c; font-weight: 700; font-size: .98rem; }
+#pilot button.pewne { background: var(--zle); }
+#info { position: fixed; left: 1rem; right: 1rem; top: 4rem; margin: 0 auto; max-width: 32rem; background: var(--zle); color: #fff; font-weight: 700; padding: .9rem 1.1rem; border-radius: .9rem; text-align: center; box-shadow: 0 6px 20px #0008; z-index: 5; }
+</style>
+</head>
+<body>
+<div id="pasek"></div>
+<div id="czas"><i></i></div>
+<main id="ekran"></main>
+<div id="pilot" hidden></div>
+<div id="info" role="status" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, z => `&#${z.charCodeAt(0)};`);
+const odmien = (n, a, b, c) => n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+const punkty = n => `${n} ${odmien(Math.abs(n), "punkt", "punkty", "punktów")}`;
+const zeZnakiem = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0";
+const LITERY = "ABCD";
+const pamiec = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let token = pamiec.get("pubquiz-token") || "", stan = null, meta = 0, ekranKlucz = null, html = {}, bledy = 0;
+let wybor = null, uklad = [], szkicTimer = null, wyslany = false, usypiacz = null, wLocie = false;
+
+function info(tekst, trwale = false) {
+  $("info").textContent = tekst; $("info").hidden = !tekst;
+  clearTimeout(usypiacz);
+  if (tekst && !trwale) usypiacz = setTimeout(() => { $("info").hidden = true; }, 3500);
+}
+async function wyslij(dane, cicho = false) {
+  try {
+    const odp = await fetch("/api/akcja", {method: "POST", headers: {"Content-Type": "application/json", "X-Token": token}, body: JSON.stringify(dane), signal: AbortSignal.timeout(6000)});
+    const w = await odp.json();
+    if (w.blad) { if (!cicho) info(w.blad); return null; }
+    if (w.token) { token = w.token; pamiec.set("pubquiz-token", token); }
+    if (!cicho) pobierz(true);
+    return w;
+  } catch { if (!cicho) info("Brak połączenia, spróbuj jeszcze raz"); return null; }
+}
+function wstaw(id, tresc) { if (html[id] !== tresc) { html[id] = tresc; $(id).innerHTML = tresc; } }
+const moja = s => s.druzyny.find(d => d.id === s.ja?.druzyna);
+const kropka = d => `<i class="kropka" style="--k:${d.kolor}"></i>`;
+
+// ---------- ekrany: klucz mówi, kiedy budować od nowa, żeby nie kasować wpisywanego tekstu ----------
+function ktoryEkran(s) {
+  if (!s.ja) return "dolacz";
+  if (!s.ja.druzyna) return "druzyny:" + JSON.stringify(s.druzyny.map(d => [d.id, d.gracze]));
+  if (s.pauza) return "pauza:" + s.pauza;
+  if (s.faza === "poczekalnia") return "poczekalnia:" + JSON.stringify([s.druzyny, s.bez_druzyny, s.gracze, s.ja.pilot, s.liczba_rund, s.otwarte, s.czeka_muzyka]);
+  if (s.faza === "zapowiedz") return `zapowiedz:${s.klucz}:${moja(s).gra_jokera}`;
+  if (s.faza === "odpowiedz") return `odpowiedz:${s.klucz}:${s.moge_sie_odwolac}`;
+  if (s.faza === "odwolanie") return `odwolanie:${s.klucz}:${s.moj_glos}:${s.moge_sie_odwolac}`;
+  return `${s.faza}:${s.klucz}`;
+}
+const EKRANY = {
+  dolacz: () => `<div class="srodek" style="width:100%"><h1>Sylwestrowy pubquiz</h1>
+    <form data-form="dolacz" style="display:grid;gap:1rem;width:100%;text-align:left"><label>Twoje imię<input type="text" name="imie" maxlength="18" autocomplete="off" value="${esc(pamiec.get("pubquiz-imie") || "")}" required></label><button class="guzik">Dołącz</button></form></div>`,
+  druzyny: s => `<h1>Wybierz drużynę</h1>${s.druzyny.map(d => `<button class="opcja" data-druzyna="${d.id}">${kropka(d)}<span>${esc(d.nazwa)}<small>${d.gracze.map(esc).join(", ")}</small></span></button>`).join("")}
+    <form data-form="nowa" class="ramka"><label>${s.druzyny.length ? "Albo załóż nową" : "Załóż pierwszą drużynę"}<input type="text" name="nazwa" maxlength="24" autocomplete="off" placeholder="Zostaw puste, a coś wymyślę"></label><button class="guzik">Załóż drużynę</button></form>
+    ${s.faza === "poczekalnia" ? `<p class="mniej">Możesz też poczekać, aż osoba z pilotem wylosuje składy.</p>` : ""}`,
+  poczekalnia: s => {
+    const d = moja(s), p = s.ja.pilot;
+    let w = `<div class="srodek"><p class="mniej">Grasz w drużynie</p><h1>${esc(d.nazwa)}</h1><p>${d.gracze.map(esc).join(", ")}</p></div><button class="guzik drugi" data-zmien>Zmień drużynę</button>`;
+    if (!p) return w + `<p class="mniej" style="text-align:center">Grę zacznie ${esc(s.pilot || "osoba z pilotem")}.</p>`;
+    return w + `<div class="ramka"><h2>Masz pilota</h2><p>Liczba rund</p><div class="obok">${[4, 6, 8].map(n => `<button class="guzik ${n === s.liczba_rund ? "" : "drugi"}" data-rundy="${n}">${n}</button>`).join("")}</div>
+      <p>Pytania otwarte</p><div class="obok"><button class="guzik ${s.otwarte ? "" : "drugi"}" data-otwarte="true" aria-pressed="${s.otwarte}">Włączone</button><button class="guzik ${s.otwarte ? "drugi" : ""}" data-otwarte="false" aria-pressed="${!s.otwarte}">Wyłączone</button></div>
+      <p class="mniej">${s.otwarte ? "Część odpowiedzi trzeba wpisać na telefonie." : "Nic nie trzeba pisać: zamiast tego są odpowiedzi do wyboru."}</p>
+      <p>Losuj składy</p><div class="obok"><button class="guzik drugi" data-losuj="2">2</button><button class="guzik drugi" data-losuj="3">3</button><button class="guzik drugi" data-losuj="4">4</button><button class="guzik drugi" data-losuj="0">solo</button></div></div>
+      <div class="ramka"><h2>Gracze</h2>${s.gracze.map(g => `<div class="wiersz"><span>${esc(g.imie)}${g.aktywny ? "" : " (offline)"}</span>${g.id === s.ja.id ? "<span></span>" : `<span><button data-przekaz="${g.id}">Daj pilota</button> <button data-usun="${g.id}">Usuń</button></span>`}</div>`).join("")}</div>
+      ${s.czeka_muzyka ? `<p class="mniej">Muzyka jeszcze się nie wczytała. Jeśli zaczniecie teraz, kategorii z piosenkami nie będzie w losowaniu.</p>` : ""}
+      <button class="guzik" data-akcja="start">Zaczynamy</button>`;
+  },
+  pauza: s => `<div class="srodek"><h1>${esc(s.pauza)}</h1><p class="mniej">${s.ja.pilot ? "Wznów grę przyciskiem na dole." : `Grę wznowi ${esc(s.pilot)}.`}</p></div>`,
+  wybor: s => {
+    if (s.wybiera !== s.ja.druzyna) { const d = s.druzyny.find(x => x.id === s.wybiera); return `<div class="srodek"><p class="mniej">Kategorię wybiera</p><h1>${esc(d?.nazwa)}</h1></div>`; }
+    const grupy = {}; s.plansza.filter(k => k.stan === "wolna").forEach(k => (grupy[k.grupa] ??= []).push(k));
+    return `<h1>Wybierzcie kategorię</h1>${Object.entries(grupy).map(([g, lista]) => `<div class="grupa">${esc(g)}</div>${lista.map(k => `<button class="opcja" data-kategoria="${k.id}"><span class="ikona">${k.ikona}</span>${esc(k.nazwa)}${k.byla ? " (już była)" : ""}</button>`).join("")}`).join("")}`;
+  },
+  zapowiedz: s => { const d = moja(s);
+    return `<div class="srodek"><div style="font-size:4rem;line-height:1">${s.kategoria.ikona}</div><h1>${esc(s.kategoria.nazwa)}</h1><p class="mniej">${esc(s.kategoria.opis)}</p></div>
+      ${d.gra_jokera ? `<button class="guzik drugi" data-akcja="joker">Joker zagrany: punkty ×2. Cofnij</button>` : d.joker ? `<button class="guzik" data-akcja="joker">Zagraj jokera (punkty ×2)</button><p class="mniej" style="text-align:center">Macie jednego na całą grę.</p>` : `<p class="mniej" style="text-align:center">Joker już zużyty.</p>`}`; },
+  pytanie: s => {
+    const p = s.pytanie; if (!p) return "";
+    if (!s.gram) return `<div class="srodek"><h1>Dogrywka</h1><p>O zwycięstwo walczą liderzy. Trzymajcie kciuki.</p></div>`;
+    const glowa = `${p.autor ? `<p class="mniej">Pytanie od: ${esc(p.autor)}. Autor nie podpowiada.</p>` : ""}${p.tresc ? `<p class="pytanie">${esc(p.tresc)}</p>` : ""}${p.emoji ? `<div class="emoji">${esc(p.emoji)}</div>` : ""}${p.efekt ? `<p class="mniej">Zdjęcie oddala się na telewizorze.</p>` : p.zdjecie ? `<img class="foto" src="/zdjecie/${p.zdjecie}" alt="">` : ""}`;
+    const pole = (nazwa, etykieta, tryb = "text") => `<label>${etykieta}<input type="text" name="${nazwa}" inputmode="${tryb}" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`;
+    const forma = pola => `<form data-form="odpowiedz" style="display:grid;gap:.9rem">${pola}<button class="guzik">Zatwierdź</button></form>`;
+    const opcje = () => p.opcje.map((o, i) => `<button class="opcja" data-tresc="${i}"><i>${LITERY[i]}</i>${esc(o)}</button>`).join("");
+    let w = {
+      abcd: () => opcje(),
+      pf: () => `<button class="opcja" data-tresc="true"><i>✓</i>Prawda</button><button class="opcja" data-tresc="false"><i>✗</i>Fałsz</button>`,
+      tekst: () => forma(pole("tekst", "Wasza odpowiedź")),
+      wskazowki: () => (p.opcje ? opcje() : forma(pole("tekst", "Wasza odpowiedź"))) + `<p class="mniej">Macie jedną próbę. Im wcześniej, tym więcej punktów.</p>`,
+      liczba: () => forma(pole("tekst", p.jednostka ? `Wasza liczba (${esc(p.jednostka)})` : "Wasza liczba", "decimal")),
+      audio: () => forma(pole("tytul", "Tytuł") + pole("wykonawca", "Wykonawca")),
+      kolejnosc: () => `<p class="mniej">Dotykajcie po kolei: ${esc(p.od)} → ${esc(p.do)}</p>${p.elementy.map((o, i) => `<button class="opcja" data-element="${i}"><i></i>${esc(o)}</button>`).join("")}<button class="guzik" data-uklad disabled>Zatwierdź kolejność</button>`,
+    }[p.typ]();
+    return glowa + w + `<div id="druzynowa" hidden></div>`;
+  },
+  odpowiedz: s => { const o = s.odpowiedzi[s.ja.druzyna], p = s.pytanie;
+    if (!o) return `<div class="srodek"><p class="mniej">Poprawna odpowiedź</p><h1>${esc(p.poprawna)}</h1></div>`;
+    return `<div class="srodek"><div class="duze ${o.pkt > 0 ? "dobrze" : "zle"}">${zeZnakiem(o.pkt)}</div><p class="mniej">Poprawna odpowiedź</p><h2>${esc(p.poprawna)}</h2>
+      <p class="mniej">Wasza: ${o.tekst === null ? "brak" : esc(o.tekst)}${o.roznica ? ` (różnica ${esc(o.roznica)})` : ""}</p>${o.odwolanie ? `<p><b>Odwołanie ${o.odwolanie}</b></p>` : ""}</div>
+      ${s.moge_sie_odwolac ? `<button class="guzik drugi" data-akcja="odwolaj">To powinno być uznane! Odwołaj się</button>` : ""}`; },
+  odwolanie: s => { const d = s.druzyny.find(x => x.id === s.odwolanie.druzyna);
+    const w = `<h1>Uznać odpowiedź?</h1><div class="ramka"><p class="mniej">${esc(d.nazwa)}</p><h2>${esc(s.odwolanie.tekst)}</h2><p class="mniej">Poprawna</p><h2>${esc(s.pytanie.poprawna)}</h2></div>`;
+    const swoje = s.moge_sie_odwolac ? `<button class="guzik drugi" data-akcja="odwolaj">Wy też chcecie się odwołać?</button>` : "";
+    if (!s.glosuje) return w + `<p style="text-align:center">Pozostali głosują nad Waszą odpowiedzią.</p>`;
+    return w + `<div class="obok"><button class="guzik tak" data-glos="true" ${s.moj_glos === true ? "disabled" : ""}>Uznać</button><button class="guzik nie" data-glos="false" ${s.moj_glos === false ? "disabled" : ""}>Odrzucić</button></div>${s.moj_glos === null ? "" : `<p style="text-align:center">Głos oddany.</p>`}${swoje}`; },
+  wyniki: s => `<h1>Po ${s.runda}. rundzie</h1>${tabela(s)}`,
+  final_zaklad: s => { const m = s.maks_zaklad, z = s.zaklad ?? Math.ceil(m / 2);
+    return `<h1>Ile stawiacie?</h1><p>Temat: <b>${esc(s.temat)}</b></p><div class="srodek" style="width:100%"><div class="duze liczby" id="stawka">${z}</div><input type="range" id="suwak" min="0" max="${m}" value="${z}" aria-label="Stawka"></div>
+      <div class="obok"><button class="guzik drugi" data-stawka="0">0</button><button class="guzik drugi" data-stawka="${Math.ceil(m / 2)}">połowa</button><button class="guzik drugi" data-stawka="${m}">wszystko</button></div>
+      <button class="guzik" data-postaw>Stawiamy</button><div id="druzynowa" hidden></div>`; },
+  koniec: s => { const r = kolejno(s), m = r.findIndex(d => d.punkty === moja(s).punkty) + 1;
+    return `<div class="srodek"><p class="mniej">Wasze miejsce</p><div class="duze ${m === 1 ? "dobrze" : ""}">${m}.</div><h2>${m === 1 ? "Wygraliście! Szampan się należy" : "Dobra gra!"}</h2></div>${tabela(s)}${s.ja.pilot ? `<button class="guzik drugi" data-akcja="od_nowa">Zagrajmy jeszcze raz</button>` : ""}`; },
+};
+const kolejno = s => [...s.druzyny].sort((a, b) => b.punkty - a.punkty);
+const tabela = s => `<div class="ramka">${kolejno(s).map((d, i, r) => `<div class="wiersz ${d.id === s.ja.druzyna ? "moj" : ""}">${kropka(d)}<span>${r.findIndex(x => x.punkty === d.punkty) + 1}. ${esc(d.nazwa)}</span><b class="liczby">${d.punkty}</b></div>`).join("")}</div>`;
+
+function rysuj(s) {
+  const nowyKlucz = ktoryEkran(s);
+  if (nowyKlucz !== ekranKlucz) {
+    const inny = ekranKlucz?.split(":")[0] !== nowyKlucz.split(":")[0];
+    ekranKlucz = nowyKlucz; wybor = null; uklad = []; wyslany = false; clearTimeout(szkicTimer);
+    $("ekran").innerHTML = EKRANY[nowyKlucz.split(":")[0]](s);
+    if (inny) scrollTo(0, 0);
+    if (s.faza === "pytanie" && s.moja && !s.pauza && s.ja?.druzyna) przywroc(s);
+  }
+  const d = moja(s);
+  wstaw("pasek", d ? `${kropka(d)}<span class="nazwa">${esc(d.nazwa)}</span>${d.gra_jokera ? "<span>×2</span>" : ""}<span class="pkt">${s.faza === "poczekalnia" ? esc(s.ja.imie) : punkty(d.punkty)}</span>` : "Sylwestrowy pubquiz");
+  pokazDruzynowa(s);
+  pokazPilota(s);
+}
+function przywroc(s) {          // powrót do pytania po pauzie albo odświeżeniu strony
+  const t = s.moja.tresc, f = document.querySelector("[data-form=odpowiedz]");
+  if (f && t !== null) for (const pole of f.querySelectorAll("input")) pole.value = typeof t === "object" ? t[pole.name] : String(t).replace(".", s.pytanie.typ === "liczba" ? "," : ".");
+  if (Array.isArray(t)) { uklad = [...t]; pokazUklad(); }
+  wyslany = s.moja.gotowe;
+}
+function pokazDruzynowa(s) {
+  const pole = $("druzynowa"); if (!pole) return;
+  let t = "";
+  if (s.faza === "final_zaklad" && s.zaklad !== null && s.zaklad !== undefined) t = `Postawione: <b>${s.zaklad}</b>`;
+  if (s.faza === "pytanie" && s.moja) {
+    t = s.moja.gotowe ? `Zatwierdzone (${esc(s.moja.kto)}): <b>${esc(s.moja.opis)}</b>` : `${esc(s.moja.kto)} wpisuje: <b>${esc(s.moja.opis)}</b>`;
+    if (s.pytanie?.opcje || s.pytanie?.typ === "pf") document.querySelectorAll("[data-tresc]").forEach(b => b.classList.toggle("wybrana", b.dataset.tresc === String(s.moja.tresc)));
+    if (s.pytanie?.typ === "wskazowki" && s.moja.gotowe) document.querySelectorAll("form input, form button, .opcja").forEach(x => { x.disabled = true; });
+  }
+  pole.hidden = !t; if (pole.dataset.t !== t) { pole.dataset.t = t; pole.innerHTML = t; }
+}
+function pokazPilota(s) {
+  const gra = s.ja && !["poczekalnia", "koniec"].includes(s.faza);
+  let w = "";
+  if (gra && s.ja.pilot) w = `<div class="obok"><button data-akcja="pauza">${s.pauza ? "Wznów" : "Pauza"}</button>${s.pauza ? "" : `<button data-pewne="dalej">Dalej</button>${s.faza === "pytanie" ? `<button data-pewne="pomin">Unieważnij</button>` : ""}`}</div>`;
+  else if (s.ja && !s.ja.pilot && s.ja.moge_przejac) w = `<div class="obok"><button data-akcja="przejmij">Osoba z pilotem zniknęła. Przejmij pilota</button></div>`;
+  $("pilot").hidden = !w; wstaw("pilot", w);
+}
+function pokazUklad() {
+  document.querySelectorAll("[data-element]").forEach(b => { const i = uklad.indexOf(+b.dataset.element); b.classList.toggle("wybrana", i >= 0); b.querySelector("i").textContent = i >= 0 ? i + 1 : ""; });
+  document.querySelector("[data-uklad]").disabled = uklad.length < stan.pytanie.elementy.length;
+}
+const zFormy = f => { const d = Object.fromEntries(new FormData(f)); return "tekst" in d ? d.tekst : d; };
+
+// ---------- dotyk ----------
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.pewne) {
+    if (b.classList.contains("pewne")) { wstaw("pilot", ""); wyslij({akcja: d.pewne}); }
+    else { b.classList.add("pewne"); const stary = b.textContent; b.textContent = "Na pewno?"; setTimeout(() => { b.classList.remove("pewne"); b.textContent = stary; }, 2500); }
+  } else if (d.akcja) wyslij({akcja: d.akcja});
+  else if (d.druzyna) wyslij({akcja: "druzyna", id: d.druzyna});
+  else if ("zmien" in d) { ekranKlucz = "zmiana"; $("ekran").innerHTML = EKRANY.druzyny(stan) ; zmieniam = true; }
+  else if (d.rundy) wyslij({akcja: "rundy", ile: +d.rundy});
+  else if (d.otwarte) wyslij({akcja: "otwarte", tak: d.otwarte === "true"});
+  else if (d.losuj) wyslij({akcja: "losuj", ile: +d.losuj});
+  else if (d.przekaz) wyslij({akcja: "przekaz", id: d.przekaz});
+  else if (d.usun) wyslij({akcja: "usun", id: d.usun});
+  else if (d.kategoria) wyslij({akcja: "kategoria", id: d.kategoria});
+  else if (d.glos) wyslij({akcja: "glos", za: d.glos === "true"});
+  else if (d.tresc) {
+    document.querySelectorAll("[data-tresc]").forEach(x => x.classList.toggle("wybrana", x === b));
+    wyslij({akcja: "odpowiedz", tresc: JSON.parse(d.tresc)});
+  } else if (d.element) {
+    const i = +d.element; uklad = uklad.includes(i) ? uklad.filter(x => x !== i) : [...uklad, i]; pokazUklad();
+    if (uklad.length === stan.pytanie.elementy.length) wyslij({akcja: "odpowiedz", tresc: uklad, gotowe: false}, true);
+  } else if ("uklad" in d) wyslij({akcja: "odpowiedz", tresc: uklad});
+  else if (d.stawka) { $("suwak").value = d.stawka; $("stawka").textContent = d.stawka; }
+  else if ("postaw" in d) wyslij({akcja: "zaklad", ile: +$("suwak").value});
+});
+let zmieniam = false;
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, dane = Object.fromEntries(new FormData(f));
+  if (f.dataset.form === "dolacz") { pamiec.set("pubquiz-imie", dane.imie); wyslij({akcja: "dolacz", imie: dane.imie}); }
+  if (f.dataset.form === "nowa") { zmieniam = false; wyslij({akcja: "druzyna", nazwa: dane.nazwa}); }
+  if (f.dataset.form === "odpowiedz") { clearTimeout(szkicTimer); wyslany = true; if (await wyslij({akcja: "odpowiedz", tresc: zFormy(f)})) document.activeElement?.blur(); else wyslany = false; }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "suwak") { $("stawka").textContent = e.target.value; return; }
+  const f = e.target.closest("[data-form=odpowiedz]");
+  if (!f || wyslany) return;
+  clearTimeout(szkicTimer);           // szkic ratuje odpowiedź, gdy czas minie przed zatwierdzeniem
+  szkicTimer = setTimeout(() => wyslij({akcja: "odpowiedz", tresc: zFormy(f), gotowe: false}, true), 350);
+});
+
+// ---------- łączność ----------
+async function pobierz(raz = false) {
+  if (wLocie && !raz) return setTimeout(pobierz, 300);
+  wLocie = true;
+  try {
+    const s = await (await fetch("/api/gracz", {headers: {"X-Token": token}, signal: AbortSignal.timeout(5000)})).json();
+    if (bledy >= 3) info("");
+    bledy = 0; stan = s; meta = performance.now() + (s.zostalo ?? 0) * 1000;
+    if (zmieniam && s.faza !== "poczekalnia") zmieniam = false;
+    if (!zmieniam) rysuj(s);
+  } catch (e) {
+    if (!(e instanceof TypeError || ["TimeoutError", "AbortError"].includes(e.name))) console.error(e);
+    if (++bledy === 3) info("Łączę ponownie. Sprawdź, czy telefon jest w domowym Wi-Fi", true);
+  }
+  wLocie = false;
+  if (!raz) setTimeout(pobierz, document.hidden ? 3000 : 700);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pobierz(true); });
+document.addEventListener("click", e => { if (e.target.closest("[data-druzyna]")) zmieniam = false; }, true);
+(function zegar() {
+  requestAnimationFrame(zegar);
+  if (!stan) return;
+  const brak = stan.zostalo === null || !stan.ja || !stan.ja.druzyna;
+  $("czas").style.visibility = brak ? "hidden" : "visible";
+  if (brak) return;
+  const z = stan.pauza ? stan.zostalo : Math.max(0, (meta - performance.now()) / 1000);
+  $("czas").firstChild.style.transform = `scaleX(${Math.min(1, z / stan.dlugosc)})`;
+  $("czas").classList.toggle("malo", z <= 5);
+})();
+pobierz();
+</script>
+</body>
+</html>

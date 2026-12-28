@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Sylwestrowy pubquiz</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍾</text></svg>">
+<link rel="stylesheet" href="/static/styl.css">
+<style>
+html { font-size: min(1vw, 1.7778vh); overflow: hidden; }
+body { height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: 2.4rem 3.4rem 2.2rem; gap: 1.8rem;
+  background: radial-gradient(ellipse at 50% 35%, var(--butelka-jasna), var(--butelka) 45%, var(--butelka-ciemna)); }
+#czas { position: fixed; inset: 0 0 auto 0; height: .7rem; background: #0005; }
+#czas i { display: block; height: 100%; background: var(--mosiadz); transform-origin: left; }
+#czas.malo i { background: #ef6a4c; }
+header { display: flex; align-items: center; gap: 2rem; min-height: 4.4rem; font-size: 1.7rem; font-weight: 600; }
+header .szyld { font-size: 2.2rem; color: var(--mosiadz); }
+header .prawo { margin-left: auto; display: flex; align-items: center; gap: 2rem; }
+#sekundy { font-family: var(--szyld); font-size: 4rem; min-width: 5.4rem; text-align: right; line-height: 1; }
+#czas.malo ~ header #sekundy { color: #ff8d72; }
+.pipki { display: flex; gap: .6rem; }
+.pipki i { width: 1.3rem; height: 1.3rem; border-radius: 50%; border: .2rem solid var(--mosiadz); }
+.pipki i.byl { background: var(--mosiadz); }
+.pipki i.jest { background: var(--krem); border-color: var(--krem); box-shadow: 0 0 0 .3rem #fff3; }
+#dol:empty { display: none; }
+main { min-height: 0; min-width: 0; display: grid; align-content: center; }
+#tresc { display: grid; justify-items: center; }
+main.wejscie #tresc > * { animation: wejscie .45s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes wejscie { from { opacity: 0; transform: translateY(2rem); } }
+.podkladka { border-radius: 2.2rem; padding: 3rem 4rem; box-shadow: inset 0 0 0 .7rem var(--krem), inset 0 0 0 .95rem var(--mosiadz), 0 1.4rem 3rem #0006; }
+
+#dol { display: flex; justify-content: center; gap: 1rem; min-height: 4.2rem; min-width: 0; }
+.poczekalnia-tlo { grid-template-rows: 1fr; }
+.poczekalnia-tlo header, .poczekalnia-tlo #dol { display: none; }
+.druzyna { display: flex; align-items: center; gap: .9rem; padding: .8rem 1.5rem; border-radius: 99rem; background: #0000003d; font-size: 1.6rem; font-weight: 700; min-width: 0; }
+.druzyna span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dol.duzo { gap: .6rem; } .duzo .druzyna { font-size: 1.3rem; padding: .7rem .95rem; gap: .5rem; } .duzo .druzyna .pkt { font-size: 1.6rem; }
+.druzyna .pkt { font-family: var(--szyld); font-weight: 400; font-size: 1.9rem; }
+.druzyna.gotowa { background: var(--krem); color: var(--atrament); }
+.druzyna.gotowa::after { content: "✓"; font-weight: 900; color: var(--dobrze); }
+.znak-jokera { font-size: 1.1rem; font-weight: 800; background: var(--mosiadz); color: var(--atrament); border-radius: .5rem; padding: .15rem .6rem; }
+
+/* poczekalnia */
+.poczekalnia { display: grid; grid-template-columns: 1fr auto; gap: 5rem; width: 100%; align-items: center; }
+.poczekalnia h1 { font-size: 8rem; }
+.poczekalnia h1 span { color: var(--mosiadz); }
+.poczekalnia p { font-size: 2.2rem; margin-top: 1.8rem; max-width: 26em; line-height: 1.4; }
+.qr { text-align: center; padding: 2.6rem 3rem; }
+.qr img { width: 24rem; height: 24rem; display: block; }
+.qr b { display: block; font-size: 2.2rem; margin-top: .6rem; }
+.qr small { font-size: 1.5rem; color: var(--atrament-2); font-weight: 600; }
+.sklady { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem 1.4rem; width: 100%; margin-top: 2.6rem; min-height: 14.5rem; align-content: start; }
+.sklad { background: #0000003d; border-radius: 1.4rem; padding: .9rem 1.5rem; border-left: .8rem solid var(--k); }
+.sklad { min-width: 0; } .sklad b, .sklad span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sklad b { font-size: 1.8rem; } .sklad span { font-size: 1.5rem; opacity: .85; }
+
+/* plansza */
+.plansza { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; width: 100%; }
+.plansza.malo { grid-template-columns: repeat(3, 24rem); justify-content: center; }
+.kafel { background: var(--krem); color: var(--atrament); border-radius: 1.3rem; padding: .6rem 1rem; height: 7.6rem; display: flex; align-items: center; gap: .8rem; }
+.kafel .ikona { font-size: 2.7rem; line-height: 1; }
+.kafel b { font-size: 1.46rem; line-height: 1.12; font-weight: 800; text-wrap: balance; }
+.plansza.srednio { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; }
+.srednio .kafel { height: 8.4rem; padding: .8rem 1.4rem; gap: 1.1rem; } .srednio .kafel .ikona { font-size: 3.4rem; } .srednio .kafel b { font-size: 1.85rem; }
+.srednio .kafel:nth-last-child(n+13), .srednio .kafel:nth-last-child(n+13) ~ .kafel { height: 7.5rem; }
+.kafel small { display: block; font-size: 1.2rem; font-weight: 600; opacity: .65; }
+.kafel.rozegrana, .kafel.bez_sieci { background: #0000002e; color: #f7efdc80; }
+.kafel.rozegrana .ikona, .kafel.bez_sieci .ikona { filter: grayscale(1); opacity: .4; }
+.kafel.rozegrana b { text-decoration: line-through; }
+.naglowek-planszy { font-size: 3rem; margin-bottom: 1.6rem; display: flex; align-items: center; gap: 1.2rem; }
+
+
+/* zdjęcia */
+.zfoto { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; width: 100%; height: 37.5rem; }
+.kadr { border-radius: 2rem; overflow: hidden; background: #081c16; box-shadow: 0 1.4rem 3rem #0006; min-height: 0; display: grid; place-items: center; }
+.kadr img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.kadr.efekt img { object-fit: cover; will-change: transform; }
+.zfoto .prawa { display: grid; gap: 1.1rem; min-height: 0; align-content: stretch; grid-template-rows: 1fr auto; }
+.zfoto .karta { min-height: 0; padding: 1.8rem 2.6rem; gap: 1.1rem; } .zfoto .karta h2 { font-size: 3rem; }
+.zfoto .karta.dluga h2 { font-size: 2.4rem; }
+.zfoto .karta.ciasna { min-height: 0; padding: 1rem 2.2rem; gap: .8rem; } .zfoto .karta.ciasna h2 { font-size: 2.5rem; }
+.opcje.rzad { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } .opcje.rzad .opcja { min-height: 4.6rem; padding: .5rem 1.4rem; font-size: 2.1rem; } .opcje.rzad .opcja i { font-size: 2.3rem; }
+.zfoto .opcje { grid-template-columns: 1fr; gap: .8rem; } .zfoto .opcja { min-height: 4.7rem; padding: .5rem 1.8rem; font-size: 2.1rem; } .zfoto .opcja i { font-size: 2.3rem; }
+.odpowiedz .karta.zdjeciem { grid-template-columns: auto minmax(0, 1fr); gap: 0 3.2rem; padding: 2rem; text-align: left; justify-items: start; min-height: 25rem; }
+.zdjeciem .miniatura { grid-row: 1 / 9; height: 24rem; max-width: 42rem; border-radius: 1.4rem; display: block; object-fit: cover; }
+.odpowiedz .karta.zdjeciem h1 { font-size: 4.4rem; } .odpowiedz .karta.zdjeciem.dluga h1 { font-size: 3.2rem; }
+.zdjeciem .opis { display: grid; gap: 1rem; align-content: center; height: 100%; width: 100%; }
+.fot { font-size: 1.05rem !important; font-weight: 500 !important; opacity: .75; }
+.glosy { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; width: 100%; }
+.glos { display: flex; align-items: center; gap: 1rem; background: var(--krem-ciemny); border-radius: 1.1rem; padding: .8rem 1.4rem; font-size: 1.9rem; line-height: 1.15; font-weight: 700; min-height: 4.4rem; text-align: left; color: #59615a; }
+.glos.dobry { background: var(--dobrze); color: #fff; } .glos span:last-child { margin-left: auto; display: flex; gap: .35rem; font-size: 1.7rem; }
+.glos .kropka { border: .18rem solid #fff; }
+
+/* zapowiedź */
+.zapowiedz { text-align: center; }
+.zapowiedz .ikona { font-size: 12rem; line-height: 1.1; }
+.zapowiedz h1 { font-size: 7.4rem; }
+.zapowiedz p { font-size: 2.6rem; margin-top: 1.4rem; }
+.zapowiedz .o-jokerze { margin-top: 3.4rem; font-size: 2rem; color: var(--mosiadz); font-weight: 700; }
+
+/* pytanie */
+.pytanie { width: 100%; display: grid; gap: 2rem; }
+.karta { text-align: center; padding: 3.6rem 5rem; display: grid; gap: 1.8rem; justify-items: center; align-content: center; min-height: 24rem; }
+.karta h2 { font-family: var(--tekst); font-weight: 800; font-size: 4.2rem; line-height: 1.2; max-width: 24em; }
+.karta.dluga h2 { font-size: 3.2rem; max-width: 32em; }
+.karta.ciasna { min-height: 19rem; padding: 2.2rem 4rem; gap: 1.3rem; } .karta.ciasna h2 { font-size: 3.6rem; } .karta.ciasna.dluga h2 { font-size: 2.9rem; }
+.karta .emoji { font-size: 12rem; line-height: 1.15; letter-spacing: .06em; } .karta .emoji.sporo { font-size: 8.6rem; }
+.wartosc { font-weight: 800; font-size: 1.7rem; background: var(--mosiadz); color: var(--atrament); padding: .5rem 1.5rem; border-radius: 99rem; }
+.karta .podpis { font-size: 2.1rem; color: var(--atrament-2); font-weight: 600; }
+.opcje { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.opcja { display: flex; align-items: center; gap: 1.8rem; background: #0000003d; border-radius: 1.5rem; padding: 1rem 2.2rem; font-size: 2.5rem; line-height: 1.15; font-weight: 700; min-height: 7rem; }
+.opcja i { font: 400 3rem var(--szyld); color: var(--mosiadz); min-width: 2.6rem; }
+.opcja.dobra { background: var(--dobrze); } .opcja.dobra i { color: var(--krem); }
+.opcja.slaba { opacity: .38; }
+.wskazowki { display: grid; gap: .9rem; width: 100%; max-width: 100rem; margin: 0 auto; }
+.wskazowka { background: var(--krem); color: var(--atrament); border-radius: 1.3rem; padding: .8rem 2.4rem; font-size: 2.7rem; line-height: 1.15; font-weight: 700; display: flex; gap: 2rem; min-height: 6.6rem; align-items: center; }
+.wskazowka i { font: 400 2.6rem var(--szyld); color: #a4771b; }
+.wskazowka.zakryta { background: #0000002e; color: #f7efdc70; }
+.fale { display: flex; gap: 1rem; align-items: center; height: 14rem; }
+.fale.niskie { height: 7rem; }
+.fale i { width: 1.6rem; height: 100%; border-radius: 1rem; background: var(--butelka); transform: scaleY(.15); animation: fala 1s ease-in-out infinite alternate; }
+@keyframes fala { to { transform: scaleY(var(--h)); } }
+
+/* odpowiedź */
+.odpowiedz { width: 100%; display: grid; gap: 2rem; }
+.odpowiedz .karta { min-height: 0; padding: 2.8rem 5rem; gap: 1rem; }
+.odpowiedz .karta small { font-size: 1.9rem; font-weight: 600; color: var(--atrament-2); max-width: 46em; line-height: 1.3; }
+.odpowiedz .karta h1 { font-size: 5.6rem; color: var(--dobrze); }
+.odpowiedz .karta.dluga h1 { font-size: 3.8rem; }
+.odpowiedz .karta p { font-size: 2.3rem; line-height: 1.35; max-width: 38em; font-weight: 500; }
+.rozwiazanie { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; width: 100%; }
+.rozwiazanie div { background: var(--krem-ciemny); border-radius: 1.2rem; padding: 1.3rem; font-size: 2.1rem; font-weight: 800; }
+.rozwiazanie span { display: block; color: var(--dobrze); font: 400 2.3rem var(--szyld); }
+.wyniki-pytania { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+.wyniki-pytania.troje { grid-template-columns: repeat(3, 1fr); }
+.wp { background: #0000003d; border-radius: 1.3rem; padding: 1.1rem 1.5rem; border-left: .7rem solid var(--k); display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center; min-width: 0; }
+.wp b { font-size: 1.55rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp span { font-size: 1.75rem; font-weight: 600; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp strong { grid-row: 1 / 3; grid-column: 2; font: 400 3rem var(--szyld); opacity: .45; }
+.wp.dobra strong { color: #7fdca6; opacity: 1; } .wp.strata strong { color: #ff8d72; opacity: 1; }
+
+/* odwołanie */
+.odwolanie { text-align: center; max-width: 110rem; }
+.odwolanie h1 { font-size: 5rem; }
+.odwolanie .porownanie { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 3rem 0 2rem; }
+.odwolanie .porownanie div { background: var(--krem-ciemny); border-radius: 1.5rem; padding: 2rem; font-size: 3rem; font-weight: 800; overflow-wrap: anywhere; }
+.odwolanie .porownanie small { display: block; font-size: 1.7rem; color: var(--atrament-2); font-weight: 600; margin-bottom: .6rem; }
+.odwolanie p { font-size: 2.2rem; }
+
+/* tabela */
+.tabela { width: 100%; display: grid; gap: .8rem; }
+.wiersz { display: grid; grid-template-columns: 4rem minmax(0, 24rem) 1fr 7rem 8rem; gap: 1.6rem; align-items: center; font-size: 2.2rem; font-weight: 700; }
+.wiersz .nr { font: 400 2.6rem var(--szyld); color: var(--mosiadz); }
+.wiersz .nazwa { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slupek { height: 3.9rem; background: #0000002e; border-radius: .9rem; overflow: hidden; }
+.slupek i { display: block; height: 100%; background: var(--k); border-radius: .9rem; min-width: .9rem; width: var(--w); animation: rosnie .9s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes rosnie { from { width: 0; } }
+.wiersz .plus { color: #7fdca6; text-align: right; } .wiersz .suma { font: 400 3.4rem var(--szyld); text-align: right; }
+.tabela h1 { font-size: 4rem; margin-bottom: .8rem; }
+.polnoc { margin-top: 1.4rem; font-size: 2.2rem; font-weight: 600; justify-self: center; }
+.polnoc b { font: 400 3rem var(--szyld); color: var(--mosiadz); margin-left: .8rem; }
+
+/* koniec */
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 1.8rem; margin-top: 3rem; }
+.stopien { width: 30rem; text-align: center; }
+.stopien b { font-size: 2.6rem; display: block; line-height: 1.15; } .stopien span { font-size: 1.7rem; opacity: .85; }
+.stopien div { margin-top: 1rem; border-radius: 1.4rem 1.4rem 0 0; background: var(--k); display: grid; place-items: center; font: 400 6rem var(--szyld); color: #fff; height: var(--h); text-shadow: 0 .2rem 0 #0004; }
+.reszta { font-size: 2rem; margin-top: 2rem; font-weight: 600; text-align: center; }
+#konfetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+
+#nakladka { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #0c261ff2; gap: 1.6rem; }
+#nakladka h1 { font-size: 8rem; } #nakladka p { font-size: 2.4rem; }
+#dzwiek.obok { font-size: 1.5rem; padding: .8rem 1.6rem; }
+#dzwiek { position: fixed; right: 3rem; bottom: 3rem; background: var(--mosiadz); color: var(--atrament); font-size: 2rem; font-weight: 800; padding: 1.2rem 2.4rem; border-radius: 99rem; }
+@media (prefers-reduced-motion: reduce) { main.wejscie #tresc > *, .slupek i { animation: none; } .fale i { animation: none; transform: scaleY(var(--h)); } }
+</style>
+</head>
+<body>
+<div id="czas"><i></i></div>
+<header id="gora"><div id="gora-tresc" style="display:contents"></div><div class="prawo"><span id="adres"></span><span id="sekundy" class="liczby"></span></div></header>
+<main id="srodek"><div id="tresc"></div></main>
+<footer id="dol"></footer>
+<div id="nakladka" hidden></div>
+<canvas id="konfetti"></canvas>
+<button id="dzwiek" hidden>🔊 Kliknij, żeby włączyć dźwięk</button>
+<audio id="muzyka"></audio>
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, z => `&#${z.charCodeAt(0)};`);
+const LITERY = "ABCD";
+const odmien = (n, a, b, c) => n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+const punkty = n => `${n} ${odmien(Math.abs(n), "punkt", "punkty", "punktów")}`;
+const zeZnakiem = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0";
+let stan = null, meta = 0, klucz = null, ostatnieHtml = {}, bledy = 0, pobrano = 0;
+
+// ---------- dźwięk ----------
+const muzyka = $("muzyka");
+let ctx = null, ostatniaSekunda = null, granyKlucz = null, zablokowana = false;
+let ekran = nowyEkran();      // serwer daje dźwięk tylko jednemu oknu: temu z najnowszym numerem
+function nowyEkran() { return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`; }
+const naLaptopie = ["localhost", "127.0.0.1"].includes(location.hostname);
+function dzwiekDziala() { return ctx && ctx.state === "running"; }
+function wlaczDzwiek() {
+  ctx ??= new AudioContext();
+  ctx.resume().then(() => { zablokowana = false; pokazDzwiek(); });
+}
+function pokazDzwiek() {
+  if (!stan) return;
+  const tekst = stan.dzwiek ? "🔊 Kliknij, żeby włączyć dźwięk" : naLaptopie ? "🔇 Dźwięk gra w innym oknie. Kliknij, żeby przenieść go tutaj" : "🔇 Dźwięk gra na laptopie";
+  if ($("dzwiek").textContent !== tekst) $("dzwiek").textContent = tekst;
+  $("dzwiek").classList.toggle("obok", !stan.dzwiek);
+  $("dzwiek").hidden = stan.dzwiek && dzwiekDziala() && !zablokowana;
+}
+function ton(hz, kiedy = 0, dlugo = .15, glosnosc = .12, typ = "triangle") {
+  if (!dzwiekDziala() || !stan?.dzwiek) return;
+  const t = ctx.currentTime + kiedy, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = typ; o.frequency.value = hz;
+  g.gain.setValueAtTime(glosnosc, t); g.gain.exponentialRampToValueAtTime(.0001, t + dlugo);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dlugo);
+}
+const DZWIEKI = {
+  pytanie: () => { ton(523); ton(784, .1, .25); },
+  odpowiedz: () => { ton(392, 0, .5, .16); ton(494, .06, .5, .12); ton(587, .12, .6, .12); },
+  zapowiedz: () => [523, 659, 784, 1047].forEach((h, i) => ton(h, i * .1, .35)),
+  wyniki: () => [659, 784, 988].forEach((h, i) => ton(h, i * .12, .35)),
+  odwolanie: () => { ton(330, 0, .3, .14, "square"); ton(262, .2, .5, .14, "square"); },
+  koniec: () => [523, 523, 523, 698, 880, 784, 698, 880, 1047].forEach((h, i) => ton(h, i * .16, .5, .15)),
+};
+function pilnujMuzyki(s) {
+  const url = s.audio, ma = url && ["pytanie", "odpowiedz"].includes(s.faza);
+  if (!ma) { granyKlucz = null; if (!muzyka.paused) muzyka.pause(); return; }
+  if (granyKlucz !== s.klucz) {            // nowe pytanie albo refren na odsłonięcie odpowiedzi
+    granyKlucz = s.klucz;
+    if (muzyka.src !== url) muzyka.src = url;
+    muzyka.currentTime = 0;
+    muzyka.volume = s.faza === "pytanie" ? 1 : .55;
+  }
+  if (s.pauza) muzyka.pause();
+  else if (muzyka.paused && !muzyka.ended) muzyka.play().catch(e => { if (e.name === "NotAllowedError") { zablokowana = true; pokazDzwiek(); } });
+}
+
+// ---------- ekrany ----------
+const lista = s => [...s.druzyny].sort((a, b) => b.punkty - a.punkty);
+const druzyna = (s, id) => s.druzyny.find(d => d.id === id) || {nazwa: "?", kolor: "#888"};
+const kropka = d => `<i class="kropka" style="--k:${d.kolor}"></i>`;
+
+const kafel = k => `<div class="kafel ${k.stan}"><span class="ikona">${k.ikona}</span><b>${esc(k.nazwa)}${k.byla ? "<small>już była</small>" : ""}</b></div>`;
+
+const EKRANY = {
+  poczekalnia(s) {
+    const sklady = s.druzyny.map(d => `<div class="sklad" style="--k:${d.kolor}"><b>${esc(d.nazwa)}</b><span>${d.gracze.map(esc).join(", ")}</span></div>`).join("");
+    const bez = s.bez_druzyny.length ? `<div class="sklad" style="--k:#f7efdc55"><b>Bez drużyny</b><span>${s.bez_druzyny.map(esc).join(", ")}</span></div>` : "";
+    return `<div class="poczekalnia"><div><h1>Sylwestrowy <span>pubquiz</span></h1>
+      <p>Zeskanujcie kod telefonem, wpiszcie imię i wybierzcie drużynę. Wystarczy jeden telefon na drużynę.</p>
+      <p style="opacity:.8">${s.pilot ? `Pilot do gry ma ${esc(s.pilot)}.` : "Pierwsza osoba, która dołączy, dostanie pilota do gry."}</p></div>
+      <div class="podkladka qr"><img src="/qr.svg" alt="Kod QR"><b>${esc(s.adres)}</b><small>to samo Wi-Fi co laptop</small></div></div>
+      <div class="sklady">${sklady}${bez}</div>`;
+  },
+  wybor(s) {
+    const d = druzyna(s, s.wybiera);
+    const ile = s.plansza.length;
+    return `<h1 class="naglowek-planszy">${kropka(d)}<span>${esc(d.nazwa)}: wybierzcie kategorię</span></h1>
+      <div class="plansza ${ile < 7 ? "malo" : ile < 17 ? "srednio" : ""}">${s.plansza.map(kafel).join("")}</div>`;
+  },
+  zapowiedz(s) {
+    const grajacy = s.druzyny.filter(d => d.gra_jokera).map(d => esc(d.nazwa));
+    return `<div class="zapowiedz"><div class="ikona">${s.kategoria.ikona}</div><h1>${esc(s.kategoria.nazwa)}</h1><p>${esc(s.kategoria.opis)}</p>
+      <p class="o-jokerze">${grajacy.length ? `Jokera gra: ${grajacy.join(", ")}` : "Joker podwaja punkty za całą rundę. Zgłoście go teraz na telefonie."}</p></div>`;
+  },
+  pytanie(s) {
+    const p = s.pytanie;
+    if (!p) return "";
+    const wartosc = (p.tryb === "final" ? "Gracie o swoją stawkę" : p.tryb === "dogrywka" ? "Dogrywka: wygrywa najbliższa odpowiedź"
+      : p.typ === "wskazowki" ? `Teraz za ${punkty(p.pkt)}` : p.typ === "audio" ? "Punkt za tytuł, punkt za wykonawcę"
+      : p.typ === "liczba" ? `${punkty(p.pkt)} dla najbliższej odpowiedzi` : punkty(p.pkt)) + (p.autor ? `, pytanie od: ${esc(p.autor)}` : "");
+    const dluga = p.tresc.length > 130 ? "dluga" : "";
+    if (p.typ === "wskazowki") {
+      const w = Array.from({length: p.z}, (_, i) => `<div class="wskazowka ${i < p.wskazowki.length ? "" : "zakryta"}"><i>${i + 1}</i>${i < p.wskazowki.length ? esc(p.wskazowki[i]) : "…"}</div>`).join("");
+      return `<div class="pytanie" style="gap:1.4rem"><h1 style="font-size:3.4rem;text-align:center">${esc(p.tresc)}</h1><div class="wskazowki">${w}</div>${p.opcje ? `<div class="opcje rzad">${p.opcje.map((o, i) => `<div class="opcja"><i>${LITERY[i]}</i>${esc(o)}</div>`).join("")}</div>` : ""}<div style="text-align:center"><span class="wartosc">${wartosc}</span></div></div>`;
+    }
+    let srodek = `<h2>${esc(p.tresc)}</h2>`, pod = "";
+    if (p.emoji) srodek += `<div class="emoji ${[...new Intl.Segmenter().segment(p.emoji)].length > 5 ? "sporo" : ""}">${esc(p.emoji)}</div>`;
+    if (p.muzyka) srodek += `<div class="fale ${p.opcje ? "niskie" : ""}">${Array.from({length: 15}, (_, i) => `<i style="--h:${(.35 + .65 * Math.abs(Math.sin(i * 2.1))).toFixed(2)};animation-duration:${(.5 + (i * 7 % 5) * .13).toFixed(2)}s"></i>`).join("")}</div>`;
+    if (p.typ === "liczba" && p.jednostka) srodek += `<span class="podpis">Podajcie liczbę (${esc(p.jednostka)})</span>`;
+    if (p.typ === "abcd") pod = `<div class="opcje">${p.opcje.map((o, i) => `<div class="opcja"><i>${LITERY[i]}</i>${esc(o)}</div>`).join("")}</div>`;
+    if (p.typ === "pf") pod = `<div class="opcje"><div class="opcja"><i>✓</i>Prawda</div><div class="opcja"><i>✗</i>Fałsz</div></div>`;
+    if (p.typ === "kolejnosc") {
+      srodek += `<span class="podpis">Kolejność: ${esc(p.od)} → ${esc(p.do)}</span>`;
+      pod = `<div class="opcje">${p.elementy.map(o => `<div class="opcja">${esc(o)}</div>`).join("")}</div>`;
+    }
+    if (p.zdjecie) {
+      const e = p.efekt;
+      return `<div class="zfoto"><div class="kadr ${e ? "efekt" : ""}"><img ${e ? `id="zoom" style="transform-origin:${e.x}% ${e.y}%;transform:scale(${e.skala})"` : ""} src="/zdjecie/${p.zdjecie}" alt=""></div>
+        <div class="prawa"><div class="podkladka karta ${dluga} ${pod ? "ciasna" : ""}">${srodek}<span class="wartosc">${wartosc}</span></div>${pod}</div></div>`;
+    }
+    return `<div class="pytanie"><div class="podkladka karta ${dluga} ${pod ? "ciasna" : ""}">${srodek}<span class="wartosc">${wartosc}</span></div>${pod}</div>`;
+  },
+  odpowiedz(s) {
+    const p = s.pytanie, dobra = p.poprawna.length > 42 ? "dluga" : "";
+    const glowne = p.rozwiazanie ? `<div class="rozwiazanie">${p.rozwiazanie.map(r => `<div>${r.ile ? `<span>${esc(r.ile)}</span>` : ""}${esc(r.co)}</div>`).join("")}</div>`
+      : p.wybory ? `<div class="glosy">${p.opcje.map((o, i) => `<div class="glos ${i === p.poprawna_nr ? "dobry" : ""}"><b>${LITERY[i]}</b><span>${esc(o)}</span><span>${s.druzyny.filter(d => p.wybory[d.id] === i).map(kropka).join("")}</span></div>`).join("")}</div>`
+      : `<h1>${esc(p.poprawna)}</h1>`;
+    const wiersze = lista(s).filter(d => s.odpowiedzi[d.id]).map(d => {
+      const o = s.odpowiedzi[d.id], dop = o.odwolanie === "uznane" ? " (uznane)" : o.odwolanie === "odrzucone" ? " (odrzucone)" : "";
+      return `<div class="wp ${o.pkt > 0 ? "dobra" : o.pkt < 0 ? "strata" : ""}" style="--k:${d.kolor}"><b>${d.gra_jokera ? "×2 · " : ""}${esc(d.nazwa)}</b><span>${o.tekst === null ? "brak odpowiedzi" : o.trafione !== undefined ? `na miejscu: ${o.trafione} z 4` : esc(o.tekst) + dop}</span><strong>${zeZnakiem(o.pkt)}</strong></div>`;
+    });
+    return `<div class="odpowiedz"><div class="podkladka karta ${dobra} ${p.zdjecie ? "zdjeciem" : ""}">${p.zdjecie ? `<img class="miniatura" src="/zdjecie/${p.zdjecie}" alt=""><div class="opis">` : ""}<small>${esc(p.emoji ? p.emoji : p.tresc)}</small>${glowne}<p>${esc(p.ciekawostka)}</p>${p.zdjecie ? `<small class="fot">fot. ${esc(p.fot)}</small></div>` : ""}</div>
+      <div class="wyniki-pytania ${[2, 3, 5, 6].includes(wiersze.length) ? "troje" : ""}">${wiersze.join("")}</div></div>`;
+  },
+  odwolanie(s) {
+    const d = druzyna(s, s.odwolanie.druzyna);
+    return `<div class="podkladka odwolanie"><h1>${esc(d.nazwa)} składa odwołanie</h1>
+      <div class="porownanie"><div><small>Ich odpowiedź</small>${esc(s.odwolanie.tekst)}</div><div><small>Poprawna odpowiedź</small>${esc(s.pytanie.poprawna)}</div></div>
+      <p>Pozostali głosują na telefonach. Oddane głosy: <b>${s.odwolanie.glosow} z ${s.odwolanie.z}</b></p></div>`;
+  },
+  wyniki(s) {
+    const r = lista(s), maks = Math.max(1, r[0]?.punkty || 0);
+    return `<div class="tabela"><h1>Po ${s.runda}. rundzie z ${s.liczba_rund}</h1>${r.map((d, i) => `<div class="wiersz" style="--k:${d.kolor};--w:${100 * Math.max(0, d.punkty) / maks}%">
+      <span class="nr">${i && r[i - 1].punkty === d.punkty ? "" : i + 1}</span><span class="nazwa">${esc(d.nazwa)}</span><span class="slupek"><i></i></span><span class="plus">${d.w_rundzie ? "+" + d.w_rundzie : ""}</span><span class="suma liczby">${d.punkty}</span></div>`).join("")}</div>
+      ${s.do_polnocy !== undefined ? `<div class="polnoc">Do północy zostało<b id="polnoc" class="liczby"></b></div>` : ""}`;
+  },
+  final_zaklad(s) {
+    return `<div class="zapowiedz"><div class="ikona">🎲</div><h1>Finał: va banque</h1><p>Temat ostatniego pytania: <b>${esc(s.temat)}</b></p>
+      <p class="o-jokerze">Ustawcie na telefonie, ile punktów stawiacie. Dobra odpowiedź je dodaje, zła zabiera.</p></div>`;
+  },
+  koniec(s) {
+    const r = lista(s), wygrani = s.zwyciezcy.map(id => esc(druzyna(s, id).nazwa));
+    const miejsca = [1, 0, 2].filter(i => r[i]).map(i => { const m = r.findIndex(d => d.punkty === r[i].punkty);
+      return `<div class="stopien" style="--k:${r[i].kolor};--h:${[23, 16, 11][m]}rem"><b>${esc(r[i].nazwa)}</b><span>${r[i].gracze.map(esc).join(", ")}</span><div class="liczby">${r[i].punkty}</div></div>`; }).join("");
+    return `<h1 style="font-size:6.4rem;text-align:center">${wygrani.length > 1 ? "Remis! " + wygrani.join(" i ") : wygrani[0] + " wygrywa!"}</h1><div class="podium">${miejsca}</div>
+      <div class="reszta">${r.slice(3).map(d => `${r.findIndex(x => x.punkty === d.punkty) + 1}. ${esc(d.nazwa)} (${d.punkty})`).join(" · ")}</div>`;
+  },
+};
+
+function gora(s) {
+  if (s.faza === "poczekalnia" || s.faza === "koniec") return "";
+  const tytul = s.tryb === "final" ? "Finał" : s.tryb === "dogrywka" ? "Dogrywka" : `Runda ${s.runda} z ${s.liczba_rund}`;
+  const kat = s.kategoria && s.faza !== "zapowiedz" ? `<span>${s.kategoria.ikona} ${esc(s.kategoria.nazwa)}</span>` : "";
+  const pip = s.pytanie && s.tryb === "runda" ? `<span class="pipki">${Array.from({length: s.pytanie.ile}, (_, i) => `<i class="${i + 1 < s.pytanie.nr ? "byl" : i + 1 === s.pytanie.nr ? "jest" : ""}"></i>`).join("")}</span>` : "";
+  return `<span class="szyld">${tytul}</span>${kat}${pip}`;
+}
+function dol(s) {
+  if (["poczekalnia", "koniec", "wyniki", "odpowiedz"].includes(s.faza)) return "";
+  const czeka = ["pytanie", "final_zaklad"].includes(s.faza);
+  return lista(s).map(d => `<div class="druzyna ${czeka && d.gotowa ? "gotowa" : ""}">${kropka(d)}<span>${esc(d.nazwa)}</span><span class="pkt liczby">${d.punkty}</span>${d.gra_jokera ? `<span class="znak-jokera">×2</span>` : ""}</div>`).join("");
+}
+function wstaw(id, html) {
+  if (ostatnieHtml[id] === html) return;
+  ostatnieHtml[id] = html;
+  $(id).innerHTML = html;
+}
+function rysuj(s) {
+  const nowy = klucz !== s.klucz;
+  if (nowy) {
+    if (klucz !== null && !(s.audio && s.faza === "pytanie")) DZWIEKI[s.faza]?.();
+    klucz = s.klucz; ostatniaSekunda = null;
+    $("srodek").classList.remove("wejscie"); void $("srodek").offsetWidth; $("srodek").classList.add("wejscie");
+    setTimeout(() => $("srodek").classList.remove("wejscie"), 700);
+    s.faza === "koniec" ? startKonfetti() : (konfetti = []);
+  }
+  wstaw("gora-tresc", gora(s));
+  wstaw("dol", dol(s));
+  if (EKRANY[s.faza]) wstaw("tresc", EKRANY[s.faza](s));
+  $("adres").textContent = s.faza === "koniec" ? "" : s.adres;
+  document.body.classList.toggle("poczekalnia-tlo", s.faza === "poczekalnia" || s.faza === "koniec");
+  $("dol").classList.toggle("duzo", s.druzyny.length > 4);
+  $("nakladka").hidden = !s.pauza;
+  if (s.pauza) wstaw("nakladka", `<h1>${esc(s.pauza)}</h1><p>${s.pilot ? `Grę wznawia ${esc(s.pilot)} na telefonie albo spacja na laptopie` : "Spacja na laptopie wznawia grę"}</p>`);
+  dopasuj();
+  pilnujMuzyki(s);
+}
+function dopasuj() {          // za wysoka treść zmniejsza się, zamiast wychodzić poza ekran
+  const skala = Math.min(1, $("srodek").clientHeight / $("tresc").offsetHeight);
+  $("tresc").style.transform = skala < 1 ? `scale(${skala.toFixed(3)})` : "";
+}
+
+function zegar() {
+  requestAnimationFrame(zegar);
+  if (!stan) return;
+  const zostalo = stan.zostalo === null ? null : stan.pauza ? stan.zostalo : Math.max(0, (meta - performance.now()) / 1000);
+  const pasek = $("czas");
+  pasek.hidden = zostalo === null;
+  if (zostalo !== null) {
+    pasek.firstChild.style.transform = `scaleX(${Math.min(1, zostalo / stan.dlugosc)})`;
+    const sek = Math.ceil(zostalo), wazne = ["pytanie", "wybor", "final_zaklad", "odwolanie"].includes(stan.faza);
+    pasek.classList.toggle("malo", wazne && sek <= 5);
+    $("sekundy").textContent = wazne ? sek : "";
+    if (sek !== ostatniaSekunda && stan.faza === "pytanie" && !stan.pauza) {
+      if (ostatniaSekunda !== null && sek <= 5 && sek > 0 && !stan.audio) ton(880, 0, .08, .07);
+      ostatniaSekunda = sek;
+    }
+  } else $("sekundy").textContent = "";
+  const z = $("zoom"), e = stan.pytanie?.efekt;      // zbliżenie powoli się oddala
+  if (z && e && zostalo !== null) z.style.transform = `scale(${1.25 + (e.skala - 1.25) * Math.min(1, zostalo / stan.dlugosc) ** 1.5})`;
+  const p = $("polnoc");
+  if (p && stan.do_polnocy !== undefined) {
+    const t = Math.max(0, Math.floor(stan.do_polnocy - (performance.now() - pobrano) / 1000));
+    p.textContent = [t / 3600, t / 60 % 60, t % 60].map(x => String(Math.floor(x)).padStart(2, "0")).join(":");
+  }
+}
+
+// ---------- konfetti ----------
+let konfetti = [];
+function startKonfetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("konfetti"); c.width = innerWidth; c.height = innerHeight;
+  const kolory = [...stan.druzyny.map(d => d.kolor), "#e0ad48", "#f7efdc"];
+  konfetti = Array.from({length: 220}, () => ({x: Math.random() * c.width, y: -Math.random() * c.height, r: 5 + Math.random() * 9,
+    vx: -1 + Math.random() * 2, vy: 2 + Math.random() * 4, o: Math.random() * 6, k: kolory[Math.floor(Math.random() * kolory.length)]}));
+  let klatki = 0;
+  (function klatka() {
+    const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
+    if (!konfetti.length) return;
+    klatki++;
+    for (const p of konfetti) {
+      p.x += p.vx; p.y += p.vy; p.o += .08;
+      if (p.y > c.height + 20 && klatki < 900) p.y = -20;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.o); g.fillStyle = p.k; g.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2 * Math.abs(Math.cos(p.o)) + 2); g.restore();
+    }
+    requestAnimationFrame(klatka);
+  })();
+}
+
+// ---------- łączność ----------
+async function pobierz() {
+  try {
+    const s = await (await fetch(`/api/tv?ekran=${ekran}${document.hidden ? "&ukryty=1" : ""}`, {signal: AbortSignal.timeout(4000)})).json();
+    const pierwszy = !stan;
+    bledy = 0; stan = s; pobrano = performance.now();
+    meta = pobrano + (s.zostalo ?? 0) * 1000;
+    rysuj(s);
+    if (pierwszy) setTimeout(pokazDzwiek, 600); else pokazDzwiek();
+  } catch (e) {
+    if (!(e instanceof TypeError || e.name === "TimeoutError")) console.error(e);
+    if (++bledy === 4) { muzyka.pause(); $("nakladka").hidden = false; wstaw("nakladka", "<h1>Szukam serwera…</h1><p>Sprawdź okno terminala na laptopie</p>"); }
+  }
+  setTimeout(pobierz, 400);
+}
+const akcja = co => fetch("/api/tv", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({akcja: co})});
+addEventListener("keydown", e => {
+  wlaczDzwiek();
+  if (e.repeat) return;
+  if (e.key === " ") { e.preventDefault(); akcja("pauza"); }
+  if (e.key === "ArrowRight") akcja("dalej");
+});
+addEventListener("click", wlaczDzwiek);
+$("dzwiek").addEventListener("click", () => { if (naLaptopie && !stan?.dzwiek) ekran = nowyEkran(); });
+const nieGas = () => navigator.wakeLock?.request("screen").catch(() => {});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) nieGas(); });
+wlaczDzwiek();
+nieGas(); pobierz(); zegar();
+</script>
+</body>
+</html>

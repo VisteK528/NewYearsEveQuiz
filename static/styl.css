@@ -1,0 +1,22 @@
+@font-face { font-family: "Alfa"; src: url(/static/fonty/alfa.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Alfa"; src: url(/static/fonty/alfa-ext.woff2) format("woff2"); font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F; }
+@font-face { font-family: "Figtree"; font-weight: 400 900; src: url(/static/fonty/figtree.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Figtree"; font-weight: 400 900; src: url(/static/fonty/figtree-ext.woff2) format("woff2"); font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F; }
+
+:root {
+  --butelka: #143a2f; --butelka-ciemna: #0c261f; --butelka-jasna: #1f5243;
+  --krem: #f7efdc; --krem-ciemny: #e9ddc1; --atrament: #1b211d; --atrament-2: #59615a;
+  --mosiadz: #e0ad48; --dobrze: #2c8a57; --zle: #c0402f;
+  --szyld: "Alfa", "Rockwell", serif; --tekst: "Figtree", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--butelka); color: var(--krem); font-family: var(--tekst); -webkit-text-size-adjust: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+h1, h2, .szyld { font-family: var(--szyld); font-weight: 400; line-height: 1.08; text-wrap: balance; }
+.liczby { font-variant-numeric: tabular-nums; }
+.kropka { display: inline-block; width: .8em; height: .8em; border-radius: 50%; background: var(--k); flex: none; }
+.podkladka { background: var(--krem); color: var(--atrament); }
+[hidden] { display: none !important; }

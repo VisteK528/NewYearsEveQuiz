@@ -1,0 +1,262 @@
+{
+ "kategorie": [
+  {
+   "id": "proba-tekst",
+   "nazwa": "Próba: wpisywanie",
+   "ikona": "⌨️",
+   "grupa": "Próba",
+   "opis": "Sprawdzamy klawiatury telefonów",
+   "pytania": [
+    {
+     "typ": "tekst",
+     "pkt": 1,
+     "tresc": "Jak nazywa się stolica Polski?",
+     "odpowiedz": "Warszawa",
+     "ciekawostka": "To tylko próba. Prawdziwe pytania są trudniejsze.",
+     "zle": [
+      "Kraków",
+      "Radom",
+      "Paryż"
+     ]
+    },
+    {
+     "typ": "abcd",
+     "pkt": 1,
+     "tresc": "Ile dni ma grudzień?",
+     "opcje": [
+      "31",
+      "30",
+      "28",
+      "32"
+     ],
+     "ciekawostka": "Kolejność odpowiedzi jest losowana za każdym razem."
+    },
+    {
+     "typ": "pf",
+     "pkt": 1,
+     "tresc": "Po 31 grudnia jest 1 stycznia.",
+     "poprawna": true,
+     "ciekawostka": "I tak co roku."
+    }
+   ]
+  },
+  {
+   "id": "proba-typy",
+   "nazwa": "Próba: nietypowe",
+   "ikona": "🧩",
+   "grupa": "Próba",
+   "opis": "Liczby, kolejność i odkrywane wskazówki",
+   "pytania": [
+    {
+     "typ": "liczba",
+     "pkt": 2,
+     "tresc": "Ile minut ma doba?",
+     "odpowiedz": 1440,
+     "jednostka": "minut",
+     "ciekawostka": "24 razy 60. Punkty zgarnia drużyna, która jest najbliżej.",
+     "zle": [
+      60,
+      365,
+      2026
+     ]
+    },
+    {
+     "typ": "kolejnosc",
+     "pkt": 2,
+     "tresc": "Ułóżcie miesiące od najwcześniejszego",
+     "elementy": [
+      "Styczeń",
+      "Marzec",
+      "Lipiec",
+      "Grudzień"
+     ],
+     "od": "najwcześniej",
+     "do": "najpóźniej",
+     "wartosci": [
+      "1.",
+      "3.",
+      "7.",
+      "12."
+     ],
+     "ciekawostka": "Dwa elementy na miejscu dają połowę punktów."
+    },
+    {
+     "typ": "wskazowki",
+     "tresc": "Co to za miasto?",
+     "wskazowki": [
+      "Leży nad Wisłą",
+      "Był stolicą Polski",
+      "Ma Sukiennice",
+      "Mieszkał tam smok"
+     ],
+     "odpowiedz": "Kraków",
+     "ciekawostka": "Im wcześniej odpowiecie, tym więcej punktów.",
+     "zle": [
+      "Gdańsk",
+      "Łódź",
+      "Rzeszów"
+     ]
+    },
+    {
+     "typ": "tekst",
+     "pkt": 1,
+     "tresc": "Jaki to film?",
+     "emoji": "🦁👑",
+     "odpowiedz": "Król Lew",
+     "ciekawostka": "Tak wyglądają zagadki z emoji.",
+     "zle": [
+      "Shrek",
+      "Bambi",
+      "Rocky"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "proba-foto",
+   "nazwa": "Próba: zdjęcia",
+   "ikona": "📷",
+   "grupa": "Próba",
+   "opis": "Sprawdzamy, czy widać obrazki",
+   "pytania": [
+    {
+     "typ": "abcd",
+     "pkt": 1,
+     "tresc": "Co jest na zdjęciu?",
+     "opcje": [
+      "Kot",
+      "Pies",
+      "Szampan",
+      "Czajnik"
+     ],
+     "zdjecie": "a169853aa6676d",
+     "fot": "nieznany, CC BY-SA 2.0, Wikimedia Commons",
+     "ciekawostka": "Zdjęcie widać na telewizorze i na telefonie."
+    },
+    {
+     "typ": "tekst",
+     "pkt": 2,
+     "tresc": "Co to za budynek?",
+     "odpowiedz": "Pałac Kultury i Nauki",
+     "warianty": [
+      "Pałac Kultury",
+      "PKiN",
+      "Pekin"
+     ],
+     "zdjecie": "c5b3526584d167",
+     "fot": "Nnb, CC BY-SA 4.0, Wikimedia Commons",
+     "efekt": {
+      "typ": "zoom",
+      "x": 50,
+      "y": 15,
+      "skala": 6
+     },
+     "ciekawostka": "Zbliżenia oddalają się tylko na telewizorze.",
+     "zle": [
+      "Spodek",
+      "Wawel",
+      "Luwr"
+     ]
+    },
+    {
+     "typ": "tekst",
+     "pkt": 1,
+     "tresc": "Jakie zwierzę mówi „miau”?",
+     "odpowiedz": "Kot",
+     "warianty": [
+      "Kotek"
+     ],
+     "zdjecie_po": "a169853aa6676d",
+     "fot_po": "nieznany, CC BY-SA 2.0, Wikimedia Commons",
+     "ciekawostka": "Zdjęcie może się też pojawić dopiero przy odpowiedzi.",
+     "zle": [
+      "Pies",
+      "Krowa",
+      "Bażant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "proba-audio",
+   "nazwa": "Próba: dźwięk",
+   "ikona": "🔊",
+   "grupa": "Próba",
+   "opis": "Sprawdzamy głośniki",
+   "pytania": [
+    {
+     "typ": "audio",
+     "tresc": "Co to za utwór?",
+     "utwor": 1573309498,
+     "tytul": "Dragostea din tei",
+     "wykonawca": "O-Zone",
+     "warianty_tytul": [
+      "Numa numa",
+      "Dragostea"
+     ],
+     "warianty_wykonawca": [
+      "Ozone"
+     ],
+     "ciekawostka": "Jeśli to słychać z telewizora, dźwięk działa.",
+     "zle": [
+      "Modern Talking, „Cheri Cheri Lady”",
+      "Eiffel 65, „Blue”",
+      "Vengaboys, „We Like to Party”"
+     ]
+    }
+   ],
+   "opis_abcd": "Posłuchajcie i wybierzcie jedną z czterech odpowiedzi. Dobra daje dwa punkty"
+  }
+ ],
+ "final": [
+  {
+   "typ": "tekst",
+   "temat": "Próba generalna",
+   "tresc": "Jakie zwierzę robi „miau”?",
+   "odpowiedz": "Kot",
+   "warianty": [
+    "Kotek",
+    "Kicia"
+   ],
+   "ciekawostka": "Finał działa. Do zobaczenia w sylwestra!",
+   "zle": [
+    "Pies",
+    "Karp",
+    "Renifer"
+   ]
+  },
+  {
+   "typ": "tekst",
+   "temat": "Próba generalna",
+   "tresc": "Jakie zwierzę robi „hau”?",
+   "odpowiedz": "Pies",
+   "warianty": [
+    "Piesek"
+   ],
+   "ciekawostka": "Finał działa. Do zobaczenia w sylwestra!",
+   "zle": [
+    "Kot",
+    "Karp",
+    "Renifer"
+   ]
+  }
+ ],
+ "dogrywka": [
+  {
+   "typ": "liczba",
+   "pkt": 1,
+   "tresc": "Ile sekund ma godzina?",
+   "odpowiedz": 3600,
+   "jednostka": "sekund",
+   "ciekawostka": "Dogrywkę wygrywa najbliższa odpowiedź."
+  },
+  {
+   "typ": "liczba",
+   "pkt": 1,
+   "tresc": "Ile dni ma zwykły rok?",
+   "odpowiedz": 365,
+   "jednostka": "dni",
+   "ciekawostka": "Dogrywkę wygrywa najbliższa odpowiedź."
+  }
+ ]
+}
