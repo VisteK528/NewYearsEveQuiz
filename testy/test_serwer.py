@@ -14,7 +14,7 @@ import serwer  # noqa: E402
 class TestSerwera(unittest.TestCase):
     def setUp(self):
         self.katalog = tempfile.TemporaryDirectory()
-        self.opcje = types.SimpleNamespace(proba=True, stan=self.katalog.name, nowa=False, od_nowa=False, tempo=1.0,
+        self.opcje = types.SimpleNamespace(proba=True, boty=0, stan=self.katalog.name, nowa=False, od_nowa=False, tempo=1.0,
                                            adres="127.0.0.1", port=1)
         self.gra = serwer.Gra(self.opcje)
 

@@ -84,7 +84,7 @@ def linki_audio(numery, kraj="PL"):
 
 
 def numery_utworow(dane):
-    return [str(p["utwor"]) for k in dane["kategorie"] for p in k["pytania"] if p["typ"] == "audio"]
+    return list(dict.fromkeys(str(p["utwor"]) for k in dane["kategorie"] for p in k["pytania"] if p["typ"] == "audio"))
 
 
 def problemy(dane):

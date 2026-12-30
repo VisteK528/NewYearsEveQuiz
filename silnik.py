@@ -13,11 +13,12 @@ PYTAN_W_RUNDZIE = 7
 PULA = 20                 # tyle kategorii losuje się na planszę każdej gry
 NAJMNIEJ_PYTAN = 4        # krótszej rundy nie ma sensu grać (dotyczy pytań od znajomych bez wpisywania)
 CZASY = {
+    "instrukcja": 12,
     "wybor": 45, "zapowiedz": 14, "odpowiedz": 13, "odwolanie": 25, "po_odwolaniu": 6,
     "wyniki": 15, "final_zaklad": 45,
     "abcd": 25, "pf": 18, "tekst": 35, "liczba": 35, "kolejnosc": 45, "wskazowki": 44, "audio": 36,
     "kolo": 12, "kreci": 5.5, "kolo_wynik": 9, "kolo_przejscie": 5, "zadanie": 75, "po_zadaniu": 6,
-    "odliczanie_start": 9, "szybkie": 10, "szybka_odpowiedz": 4, "pojedynek_typy": 20, "pojedynek_start": 8, "pojedynek_wynik": 9,
+    "odliczanie_start": 9, "szybkie": 10, "szybka_odpowiedz": 4,
 }
 PUNKTY_WSKAZOWEK = [3, 2, 2, 1]
 PO_KOMPLECIE = 4          # tyle sekund zostaje, gdy odpowiedzieli już wszyscy
@@ -36,11 +37,9 @@ KOLO_CO = 2
 WOREK = ["utrudnienie", "zadanie", "nagroda"]
 UKLAD_KOLA = ["utrudnienie", "zadanie", "utrudnienie", "nagroda"] * 2
 ZA_ZADANIE = 2
-ILE_NAGRODY = 3           # tyle punktów daje nagroda, kradzież, łup i wygrany pojedynek
-# Końcówka: odliczanie, pojedynek liderów i na koniec va banque.
+ILE_NAGRODY = 3           # tyle punktów daje nagroda, kradzież i łup
+# Końcówka: odliczanie i na koniec va banque.
 ODLICZANIE, PODWOJNE_OSTATNIE = 10, 3
-POJEDYNEK, DOGRYWKA_POJEDYNKU = 3, 2
-ZA_TYP = 2
 POLA = {                  # ikona, napis na kole, nazwa, opis
     "podwojna": ("✌️", "Podwójnie", "Podwójna stawka", "Wszystkie punkty w tej rundzie liczą się podwójnie."),
     "pierwszy": ("⚡", "Kto pierwszy", "Kto pierwszy", "Najszybsza dobra odpowiedź na każde pytanie daje dodatkowy punkt."),
@@ -193,13 +192,13 @@ class Silnik:
             "odwolania": {}, "kolejka_odwolan": [], "glosy": {}, "zaklady": {},
             "rozegrane": rozegrane, "historia": [], "w_rundzie": {}, "przed_polnoca": False,
             "licznik": 0, "otwarte": True,
+            "instrukcja": True, "nr_instrukcji": 0,      # krótkie zasady na telewizorze przed pierwszą rundą
             "solo": True,                     # każdy gra sam: jednoosobowe drużyny nazwane imionami
             "pula": None, "zagrane": [],      # kategorie na planszy tej gry i to, co już w niej było
             "atrakcje": True,                 # koło fortuny i karty sabotażu
             "worek": [], "kolo": None, "kreci": None, "byly_na_kole": [], "utrudnienie": None, "lup": None,
             "zadanie": None, "wykonali": [], "byly_zadania": [],
             "plany": {}, "ataki": {},         # cel -> kto i czym: na następne i na obecne pytanie
-            "pojedynek": None,
         }
 
     # ---------- czas ----------
@@ -276,8 +275,6 @@ class Silnik:
     def _grajace(self):
         if self.s["tryb"] == "dogrywka":
             return [d for d in self._liderzy() if d in self.s["druzyny"]]
-        if self.s["tryb"] == "pojedynek":
-            return list(self.s["pojedynek"]["druzyny"])
         return list(self.s["druzyny"])
 
     def _liderzy(self):
@@ -416,7 +413,19 @@ class Silnik:
             raise BladGry("Ktoś jeszcze nie ma drużyny")
         if not any(self._pelna(k) for k in self.kategorie):
             raise BladGry("Żadnej kategorii nie da się teraz zagrać")
-        self._do_wyboru()
+        if not self.s["instrukcja"]:
+            return self._do_wyboru()
+        self.s["nr_instrukcji"] = 0
+        self._faza("instrukcja", CZASY["instrukcja"])
+
+    def _plansze_instrukcji(self):
+        return ["gra", "joker", *(["kolo"] if self.s["atrakcje"] else []), "koncowka"]
+
+    def _dalej_instrukcja(self):
+        if self.s["nr_instrukcji"] + 1 >= len(self._plansze_instrukcji()):
+            return self._do_wyboru()
+        self.s["nr_instrukcji"] += 1
+        self._faza("instrukcja", CZASY["instrukcja"])
 
     def _bez_wpisywania(self, p):
         """Pytanie otwarte zamienione na cztery odpowiedzi. None, gdy nie ma błędnych do wyboru."""
@@ -561,8 +570,7 @@ class Silnik:
         if not self.s["pytania"]:
             return None
         nr = self.s["pytania"][self.s["nr"]]
-        zrodlo = {"final": self.finaly, "dogrywka": self.dogrywki, "odliczanie": self.szybkie,
-                  "pojedynek": self.szybkie}.get(self.s["tryb"])
+        zrodlo = {"final": self.finaly, "dogrywka": self.dogrywki, "odliczanie": self.szybkie}.get(self.s["tryb"])
         if zrodlo is None:
             zrodlo = self.kategorie[self.s["kategoria"]]["pytania"]
         return self._bez_wpisywania(zrodlo[nr]) or zrodlo[nr]      # dogrywka zawsze jest na liczbę
@@ -690,8 +698,6 @@ class Silnik:
             return zaklad if baza else -min(zaklad, self.s["druzyny"][did]["punkty"])
         if self.s["tryb"] == "odliczanie":
             return self._za_odliczanie() if baza else 0
-        if self.s["tryb"] == "pojedynek":            # tu punkty zmienia dopiero wynik całego pojedynku
-            return 0
         if not baza and self._utrudnienie("pudlo") and did in self.s["odpowiedzi"]:
             return -1
         return baza * self._mnoznik(did) + pierwsza
@@ -741,8 +747,6 @@ class Silnik:
         for did in sorted(zmiany, key=zmiany.get):      # najpierw straty, potem zyski
             self._rozlicz(did, zmiany[did])
             self.s["druzyny"][did]["trafione"] += ocena[did]["pelna"]
-            if self.s["tryb"] == "pojedynek":
-                self.s["pojedynek"]["wynik"][did] += ocena[did]["pelna"]
         self._faza("odpowiedz", CZASY["szybka_odpowiedz" if self._szybko() else "odpowiedz"])
 
     def moze_sie_odwolac(self, did):
@@ -964,10 +968,10 @@ class Silnik:
             return 0
         return max(0, self.zostalo() - self.s["dlugosc"] / 2)
 
-    # ---------- końcówka: odliczanie i pojedynek ----------
+    # ---------- końcówka: odliczanie ----------
 
     def _szybko(self):
-        return self.s["tryb"] in ("odliczanie", "pojedynek")
+        return self.s["tryb"] == "odliczanie"
 
     def _za_odliczanie(self):
         return 2 if self.s["nr"] >= ODLICZANIE - PODWOJNE_OSTATNIE else 1
@@ -976,55 +980,9 @@ class Silnik:
         self.s["utrudnienie"], self.s["plany"], self.s["jokery"] = None, {}, []
         pytania = self._szybkie_pytania(ODLICZANIE)
         if not pytania:
-            return self._do_pojedynku()
+            return self._do_finalu()
         self.s["tryb"], self.s["pytania"], self.s["nr"], self.s["w_rundzie"] = "odliczanie", pytania, 0, {}
         self._faza("odliczanie_start", CZASY["odliczanie_start"])
-
-    def _do_pojedynku(self):
-        dr = self.s["druzyny"]
-        chetne = [d for d in dr if any(self._aktywny(g) for g in self._sklad(d))]
-        chetne = chetne if len(chetne) > 1 else list(dr)
-        pytania = self._szybkie_pytania(POJEDYNEK + DOGRYWKA_POJEDYNKU) if len(chetne) > 1 else []
-        if not pytania:
-            return self._do_finalu()
-        self.los.shuffle(chetne)
-        para = sorted(chetne, key=lambda d: (-dr[d]["punkty"], -dr[d]["trafione"]))[:2]
-        self.s["tryb"], self.s["pytania"], self.s["nr"], self.s["w_rundzie"] = "pojedynek", pytania, 0, {}
-        self.s["pojedynek"] = {"druzyny": para, "wynik": dict.fromkeys(para, 0), "typy": {}, "zwyciezca": None}
-        self._faza("pojedynek_typy", CZASY["pojedynek_typy" if len(dr) > 2 else "pojedynek_start"])
-
-    def _typujacy(self):
-        return [d for d in self.s["druzyny"] if d not in self.s["pojedynek"]["druzyny"]
-                and any(self._aktywny(g) for g in self._sklad(d))]
-
-    def typuj(self, did, kogo):
-        p = self.s["pojedynek"]
-        if self.s["faza"] != "pojedynek_typy" or self.s["pauza"]:
-            raise BladGry("Teraz nie typujemy")
-        if did in p["druzyny"]:
-            raise BladGry("Uczestnicy pojedynku nie typują")
-        if kogo not in p["druzyny"]:
-            raise BladGry("Typować można tylko kogoś z pary")
-        p["typy"][did] = kogo
-        self.brudny = True
-        if all(d in p["typy"] for d in self._typujacy()):
-            self._skroc(3)
-
-    def _po_pytaniu_pojedynku(self):
-        """Do trzech pytań albo do rozstrzygnięcia, a przy remisie jeszcze najwyżej dwa."""
-        a, b = self.s["pojedynek"]["wynik"].values()
-        roznica, zadane = abs(a - b), self.s["nr"] + 1
-        if roznica <= POJEDYNEK - zadane or not roznica and zadane < len(self.s["pytania"]):
-            self.s["nr"] = zadane
-            return self._zadaj()
-        p = self.s["pojedynek"]
-        if roznica:
-            przegrany, p["zwyciezca"] = sorted(p["druzyny"], key=p["wynik"].get)
-            p["ile"] = self._zabierz(p["zwyciezca"], przegrany)
-            for did, kogo in p["typy"].items():
-                if kogo == p["zwyciezca"]:
-                    self._dopisz(did, ZA_TYP)
-        self._faza("pojedynek_wynik", CZASY["pojedynek_wynik"])
 
     # ---------- finał ----------
 
@@ -1064,7 +1022,9 @@ class Silnik:
 
     def _dalej(self):
         faza = self.s["faza"]
-        if faza == "wybor":
+        if faza == "instrukcja":
+            self._dalej_instrukcja()
+        elif faza == "wybor":
             self._zapowiedz(self._losowa_kategoria())
         elif faza == "kolo":
             self._faza("kreci", CZASY["kreci"])
@@ -1085,18 +1045,14 @@ class Silnik:
         elif faza == "odpowiedz":
             self._po_pytaniu()
         elif faza == "wyniki":
-            self._do_pojedynku() if self.s["tryb"] == "odliczanie" else self._do_wyboru()
-        elif faza in ("odliczanie_start", "pojedynek_typy"):
+            self._do_finalu() if self.s["tryb"] == "odliczanie" else self._do_wyboru()
+        elif faza == "odliczanie_start":
             self._zadaj()
-        elif faza == "pojedynek_wynik":
-            self._do_finalu()
         elif faza == "final_zaklad":
             self._zagrane(f"final:{self.s['pytania'][0]}")
             self._zadaj()
 
     def _po_pytaniu(self):
-        if self.s["tryb"] == "pojedynek":
-            return self._po_pytaniu_pojedynku()
         if self.s["tryb"] in ("final", "dogrywka"):
             return self._po_finale()
         self.s["nr"] += 1
@@ -1118,7 +1074,10 @@ class Silnik:
             self._dalej()
 
     def pomin(self):
-        """Pilot unieważnia pytanie: nikt nie dostaje ani nie traci punktów."""
+        """Pilot unieważnia pytanie: nikt nie dostaje ani nie traci punktów. Instrukcję pomija w całości."""
+        if self.s["faza"] == "instrukcja":
+            self.wznow()
+            return self._do_wyboru()
         if self.s["faza"] != "pytanie":
             raise BladGry("Pominąć można tylko trwające pytanie")
         self.wznow()
@@ -1136,6 +1095,7 @@ class Silnik:
         self.s = self._nowy_stan(stary["rozegrane"])
         for k in ("gracze", "druzyny", "pilot", "liczba_rund", "przed_polnoca", "licznik", "otwarte", "atrakcje", "solo"):
             self.s[k] = stary.get(k, self.s[k])
+        self.s["instrukcja"] = False         # w rewanżu wszyscy znają już zasady
         for d in self.s["druzyny"].values():
             d.update(punkty=0, joker=True, trafione=0, karty=list(KARTY))
         self._faza("poczekalnia")
@@ -1156,7 +1116,7 @@ class Silnik:
             if pilot in self.s["gracze"] and self.zegar() - self.s["gracze"][pilot]["widziany"] < PILOT_DO_PRZEJECIA:
                 raise BladGry("Pilot jest w użyciu")
             self.s["pilot"], self.brudny = gid, True
-        elif co in ("odpowiedz", "kategoria", "joker", "zaklad", "odwolaj", "glos", "krec", "sabotaz", "odpusc", "typuj"):
+        elif co in ("odpowiedz", "kategoria", "joker", "zaklad", "odwolaj", "glos", "krec", "sabotaz", "odpusc"):
             did = self.s["gracze"][gid]["druzyna"]
             if not did:
                 raise BladGry("Najpierw wybierz, kim grasz" if self.s["solo"] else "Najpierw wybierz drużynę")
@@ -1176,8 +1136,6 @@ class Silnik:
                 self.sabotaz(did, dane.get("karta"), dane.get("cel"))
             elif co == "odpusc":
                 self.odpusc(gid)
-            elif co == "typuj":
-                self.typuj(did, dane.get("id"))
             else:
                 self.glosuj(gid, dane.get("za"))
         else:
@@ -1198,6 +1156,9 @@ class Silnik:
         elif co == "otwarte":
             if self.s["faza"] == "poczekalnia" and type(dane.get("tak")) is bool:
                 self.s["otwarte"], self.brudny = dane["tak"], True
+        elif co == "instrukcja":
+            if self.s["faza"] == "poczekalnia" and type(dane.get("tak")) is bool:
+                self.s["instrukcja"], self.brudny = dane["tak"], True
         elif co == "solo":
             if type(dane.get("tak")) is bool:
                 self.ustaw_solo(dane["tak"])
@@ -1318,26 +1279,20 @@ class Silnik:
             w["lup"] = s["lup"]
         if s["faza"] == "odliczanie_start":
             w["ile_pytan"], w["podwojne"] = len(s["pytania"]), PODWOJNE_OSTATNIE
-        if s["tryb"] == "pojedynek":
-            p = s["pojedynek"]
-            w["pojedynek"] = {k: x for k, x in p.items() if k != "typy"}
-            w["pojedynek"].update(za_typ=ZA_TYP, stawka=ILE_NAGRODY, typow=len(p["typy"]), z=len(self._typujacy()))
-            if s["faza"] != "pojedynek_typy":        # w trakcie typowania nie widać, na kogo stawiają inni
-                w["pojedynek"]["typy"] = p["typy"]
         return w
 
     def _wspolne(self):
         s, zostalo = self.s, self.zostalo()
         w = {"faza": s["faza"], "klucz": s["licznik"], "zostalo": zostalo, "dlugosc": s["dlugosc"],
              "pauza": s["pauza"]["powod"] if s["pauza"] else None, "runda": s["runda"],
-             "liczba_rund": s["liczba_rund"], "otwarte": s.get("otwarte", True), "solo": s["solo"], "wybiera": s["wybiera"], "tryb": s["tryb"],
+             "liczba_rund": s["liczba_rund"], "otwarte": s.get("otwarte", True), "solo": s["solo"], "instrukcja": s["instrukcja"], "wybiera": s["wybiera"], "tryb": s["tryb"],
              "pilot": s["gracze"].get(s["pilot"], {}).get("imie")}
         w["druzyny"] = [{
             "id": k, "nazwa": d["nazwa"], "kolor": d["kolor"], "punkty": d["punkty"], "joker": d["joker"],
             "gra_jokera": k in s["jokery"], "mnoznik": self._mnoznik(k), "trafione": d["trafione"], "w_rundzie": s["w_rundzie"].get(k, 0),
             "gracze": [s["gracze"][g]["imie"] for g in self._sklad(k)],
             "gotowa": bool(s["odpowiedzi"].get(k, {}).get("gotowe")) if s["faza"] == "pytanie" else
-            k in (s["pojedynek"]["typy"] if s["faza"] == "pojedynek_typy" else s["zaklady"]),
+            k in s["zaklady"],
         } for k, d in s["druzyny"].items()]
         w.update(self._widok_atrakcji())
         w["bez_druzyny"] = [g["imie"] for g in s["gracze"].values() if not g["druzyna"]]
@@ -1346,6 +1301,10 @@ class Silnik:
             w["kategoria"] = {x: k.get(x) for x in ("nazwa", "ikona", "opis", "grupa")}
             if not w["otwarte"] and k.get("opis_abcd"):
                 w["kategoria"]["opis"] = k["opis_abcd"]
+        if s["faza"] == "instrukcja":
+            plansze, nr = self._plansze_instrukcji(), s["nr_instrukcji"]
+            w["zasady"] = {"co": plansze[nr], "nr": nr + 1, "ile": len(plansze), "odliczanie": ODLICZANIE,
+                           "karty": [self._karta(k) for k in KARTY]}
         if s["faza"] == "poczekalnia":
             w["czeka_muzyka"] = any(p["typ"] == "audio" and str(p["utwor"]) not in self.audio
                                     for k in self.kategorie if not self._pelna(k) for p in self.kategorie[k]["pytania"])
@@ -1416,8 +1375,6 @@ class Silnik:
             w["sabotaz"] = {"karty": [self._karta(k) for k in KARTY for _ in range(s["druzyny"][did]["karty"].count(k))],
                             "cele": self._cele(did),
                             "zagrany": {"cel": cel, **self._karta(s["plany"][cel]["karta"])} if cel else None}
-        if s["tryb"] == "pojedynek":
-            w["moj_typ"] = s["pojedynek"]["typy"].get(did)
         if s["faza"] == "zadanie":
             w["wykonuje"] = gid == s["zadanie"]["gracz"]
         if s["faza"] in ("odwolanie", "zadanie"):

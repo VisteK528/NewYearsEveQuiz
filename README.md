@@ -29,6 +29,15 @@ Krótka gra na banalnych pytaniach. Sprawdź:
 2. czy w kategorii „Próba: dźwięk” słychać muzykę z telewizora,
 3. czy w kategorii „Próba: zdjęcia” widać obrazki na telewizorze i na telefonie.
 
+### Pokaz z botami
+
+    ./start.sh --boty
+
+Siedem botów rozgrywa całą grę, wybierając losowo, a Ty tylko patrzysz na ekran TV. Pytania są próbne, więc nic się nie zdradza, a zapisana gra i pamięć rozegranych pytań zostają nietknięte. Rundy są krótsze niż w prawdziwej grze.
+
+- Strzałka w prawo przeskakuje dalej, spacja to pauza, `Ctrl+C` w terminalu kończy.
+- `./start.sh --boty 6` zostawia miejsce dla Ciebie: dołącz telefonem w poczekalni, dostaniesz pilota i wystartujesz grę.
+
 ## Pytania od znajomych
 
 1. Wyślij znajomym link do formularza. Każdy wpisuje 3–5 pytań i odsyła Ci kod w wiadomości.
@@ -42,8 +51,10 @@ Kod jest tylko zakodowany, nie zaszyfrowany, więc go nie rozkodowuj. Ten sam fo
     ./start.sh
 
 1. Wszyscy skanują kod i wpisują imię. Każdy gra na swoim telefonie, najwyżej 8 osób. Warto na ten wieczór wydłużyć w telefonie czas do blokady ekranu.
-2. Pierwsza osoba, która dołączy, dostaje **pilota**: ustawia liczbę rund, przełącza grę solo i drużynową, startuje, pauzuje, przechodzi dalej i unieważnia pytania. Pilota można przekazać.
+2. Pierwsza osoba, która dołączy, dostaje **pilota**: ustawia liczbę rund, przełącza grę solo i drużynową, włącza lub wyłącza szybką instrukcję, startuje, pauzuje, przechodzi dalej i unieważnia pytania. Pilota można przekazać.
 3. Na laptopie spacja to pauza, a strzałka w prawo to „dalej”. `Ctrl+C` w terminalu kończy grę.
+
+**Szybka instrukcja** to najwyżej cztery plansze z zasadami na telewizorze, zaraz po „Zaczynamy”. Trwa niecałą minutę. Pilot może przejść do następnej planszy albo pominąć całość, a w poczekalni wyłączyć ją zupełnie. Przy „Zagrajmy jeszcze raz” jest od razu wyłączona.
 
 **Gra w drużynach**: pilot wybiera w poczekalni „Drużyny”. Każdy wskazuje wtedy swoją drużynę albo pilot losuje składy. Wystarczy jeden telefon na drużynę.
 
@@ -58,7 +69,7 @@ W grze solo „drużyna” to po prostu jedna osoba.
 - **Joker** podwaja punkty za całą rundę. Każda drużyna ma jednego i zgłasza go przed rundą.
 - **Odwołanie**: gdy gra odrzuci wpisaną odpowiedź, drużyna może się odwołać, a reszta głosuje. Remis uznaje odpowiedź.
 - Wynik drużyny nigdy nie spada poniżej zera.
-- **Końcówka** ma trzy części: odliczanie, pojedynek liderów i finał.
+- **Końcówka** ma dwie części: odliczanie i finał.
 - **Finał**: drużyny obstawiają własne punkty, zanim zobaczą pytanie. Przy remisie jest dogrywka na liczbę: wygrywa najbliższa odpowiedź, a z równie bliskich szybsza.
 - O 23:55 gra sama zrobi pauzę, ale nie przerwie trwającego pytania.
 
@@ -83,14 +94,11 @@ Każda drużyna ma po jednej. Gra się je przed rundą albo gdy na ekranie jest 
 
 Na jedno pytanie drużyna gra jedną kartę i nikogo nie da się trafić dwa razy z rzędu. W końcówce i dogrywce kart nie ma.
 
-### Odliczanie i pojedynek liderów
+### Odliczanie
 
-Po ostatniej rundzie, przed finałem:
+Po ostatniej rundzie, przed finałem, jest dziesięć szybkich pytań od 10 do 1, na każde 10 sekund. Dobra odpowiedź daje punkt, a w trzech ostatnich dwa.
 
-- **Odliczanie**: dziesięć szybkich pytań od 10 do 1, na każde 10 sekund. Dobra odpowiedź daje punkt, a w trzech ostatnich dwa.
-- **Pojedynek liderów**: dwie najlepsze drużyny odpowiadają na trzy szybkie pytania, a przy remisie jeszcze najwyżej na dwa. Zwycięzca zabiera rywalowi do 3 punktów. Reszta typuje, kto wygra, i za trafny typ dostaje 2 punkty.
-
-Pilot może w poczekalni wyłączyć koło, sabotaż, odliczanie i pojedynek. Wtedy gra się zwykły quiz.
+Pilot może w poczekalni wyłączyć koło, sabotaż i odliczanie. Wtedy gra się zwykły quiz.
 
 ## Gdy coś pójdzie nie tak
 

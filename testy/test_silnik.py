@@ -6,9 +6,16 @@ import unittest
 
 KATALOG = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KATALOG))
-from silnik import BladGry, CZASY, KARTY, KOLORY, NAGRODY, POLA, UTRUDNIENIA, WOREK, Silnik, ladna_liczba, na_liczbe, pasuje  # noqa: E402
+import silnik  # noqa: E402
+from silnik import BladGry, CZASY, KARTY, KOLORY, NAGRODY, POLA, UTRUDNIENIA, WOREK, ladna_liczba, na_liczbe, pasuje  # noqa: E402
 
 PROBA = json.loads((KATALOG / "proba.json").read_text("utf-8"))
+
+
+class Silnik(silnik.Silnik):
+    """Bez instrukcji, która ma osobne testy: po starcie od razu jest wybór kategorii."""
+    def _nowy_stan(self, rozegrane):
+        return {**super()._nowy_stan(rozegrane), "instrukcja": False}
 
 
 class Zegar:
@@ -914,65 +921,23 @@ class Atrakcje(Gra):
         self.assertEqual([self.pkt(t) for t in (self.a, self.b, self.c)], [13, 6, 0])
         self.assertEqual((self.g.s["faza"], self.g.s["historia"]), ("wyniki", []))
         self.koniec_fazy()
-        self.assertEqual(self.g.s["faza"], "pojedynek_typy")
+        self.assertEqual(self.g.s["faza"], "final_zaklad")
         self.assertEqual(len({x for x in self.g.s["rozegrane"] if x.startswith("szybkie:")}), 10)
 
-    def pojedynek(self, *punkty):
-        self.koncowka(*punkty)
-        self.g._do_pojedynku()
-        self.assertEqual(self.g.s["faza"], "pojedynek_typy")
-
-    def test_pojedynek_i_typy(self):
-        self.pojedynek(9, 2, 5)
-        self.assertEqual(self.g.s["pojedynek"]["druzyny"], [self.did(self.a), self.did(self.c)])
-        for t, kogo in ((self.a, self.a), (self.b, self.b)):
-            with self.assertRaises(BladGry):
-                self.g.akcja(t, {"akcja": "typuj", "id": self.did(kogo)})
-        self.g.akcja(self.b, {"akcja": "typuj", "id": self.did(self.a)})
-        self.g.akcja(self.b, {"akcja": "typuj", "id": self.did(self.c)})      # można zmienić zdanie
-        self.assertNotIn("typy", self.g.widok_tv()["pojedynek"])
-        self.assertEqual(self.g.widok_gracza(self.b)["moj_typ"], self.did(self.c))
-        self.koniec_fazy()
-        self.assertFalse(self.g.widok_gracza(self.b)["gram"])
-        self.szybka(self.c)
-        self.assertEqual(self.pkt(self.c), 5)                    # same odpowiedzi nie dają punktów
-        self.szybka(self.c)                                      # 2:0, więc trzeciego pytania nie ma
-        self.assertEqual(self.g.s["faza"], "pojedynek_wynik")
-        self.assertEqual([self.pkt(t) for t in (self.a, self.b, self.c)], [6, 4, 8])
-        self.koniec_fazy()
-        self.assertEqual(self.g.s["faza"], "final_zaklad")
-
-    def test_pojedynek_remis_i_dogrywka(self):
-        self.pojedynek(9, 2, 5)
-        self.g.akcja(self.b, {"akcja": "typuj", "id": self.did(self.a)})
-        self.koniec_fazy()
-        for _ in range(5):
-            self.szybka(self.a, self.c)
-        self.assertEqual((self.g.s["faza"], self.g.s["pojedynek"]["zwyciezca"]), ("pojedynek_wynik", None))
-        self.assertEqual([self.pkt(t) for t in (self.a, self.b, self.c)], [9, 2, 5])
-        self.setUp()
-        self.pojedynek(9, 2, 1)
-        self.koniec_fazy()
-        for trafia in ((self.a,), (self.b,), (), (self.b,)):     # 1:1 po trzech, czwarte rozstrzyga
-            self.szybka(*trafia)
-        self.assertEqual(self.g.s["faza"], "pojedynek_wynik")
-        self.assertEqual([self.pkt(self.a), self.pkt(self.b)], [6, 5])
-
     def test_koncowka_w_roznych_skladach_i_bez_pytan(self):
-        for ile, sekundy in ((1, None), (2, "pojedynek_start"), (3, "pojedynek_typy"), (7, "pojedynek_typy")):
+        for ile in (1, 2, 3, 7):
             g = Silnik(PROBA, zegar=self.zegar, los=random.Random(ile))
             g.ustaw_solo(False)
             for i in range(ile):
                 g.akcja(g.dolacz(f"G{i}"), {"akcja": "druzyna"})
             g.start(), g._do_koncowki()
             self.assertEqual(g.s["faza"], "odliczanie_start")
-            g._do_pojedynku()
-            self.assertEqual(g.s["faza"], "pojedynek_typy" if sekundy else "final_zaklad")
-            if sekundy:
-                self.assertEqual(g.s["dlugosc"], CZASY[sekundy])
-        self.g.szybkie = self.g.szybkie[:9]                      # za mało na odliczanie, ale starczy na pojedynek
+            while g.s["tryb"] == "odliczanie":
+                g._dalej()
+            self.assertEqual(g.s["faza"], "final_zaklad")
+        self.g.szybkie = self.g.szybkie[:9]                      # za mało na odliczanie
         self.koncowka(3, 2, 1)
-        self.assertEqual(self.g.s["faza"], "pojedynek_typy")
+        self.assertEqual(self.g.s["faza"], "final_zaklad")
         self.setUp()
         self.g.szybkie = []
         self.koncowka(3, 2, 1)
@@ -995,8 +960,7 @@ class Atrakcje(Gra):
             self.g.wznow()
             self.assertAlmostEqual(self.g.zostalo(), zostalo)
             self.g._dalej()
-        self.assertEqual(widziane, {("odliczanie", f) for f in ("odliczanie_start", "pytanie", "odpowiedz", "wyniki")}
-                         | {("pojedynek", f) for f in ("pojedynek_typy", "pytanie", "odpowiedz", "pojedynek_wynik")})
+        self.assertEqual(widziane, {("odliczanie", f) for f in ("odliczanie_start", "pytanie", "odpowiedz", "wyniki")})
 
     # ----- całość
 
@@ -1046,7 +1010,6 @@ class Atrakcje(Gra):
                     proby = [{"akcja": "krec"}, {"akcja": "glos", "za": los.random() < .6}, {"akcja": "joker"}, {"akcja": "odwolaj"},
                              {"akcja": "odpusc"} if los.random() < .1 else {"akcja": "krec"},
                              {"akcja": "sabotaz", "karta": los.choice(list(KARTY)), "cel": los.choice(list(g.s["druzyny"]))},
-                             {"akcja": "typuj", "id": los.choice(list(g.s["druzyny"]))},
                              {"akcja": "zaklad", "ile": los.randint(0, 9)}]
                     if g.s["faza"] == "pytanie" and not g.s["pauza"]:
                         p = g.pytanie()
@@ -1070,7 +1033,7 @@ class Atrakcje(Gra):
                 g.tyknij()
             self.assertEqual(g.s["faza"], "koniec", ziarno)
         self.assertLessEqual({"kolo", "kreci", "kolo_wynik", "zadanie", "po_zadaniu", "odwolanie",
-                              "odliczanie_start", "pojedynek_typy", "pojedynek_wynik"}, fazy)
+                              "odliczanie_start", "final_zaklad"}, fazy)
         self.assertLessEqual({*UTRUDNIENIA, *NAGRODY, "zadanie"} - {"joker"}, pola)      # joker wypada rzadko, ma własne testy
 
 
@@ -1198,6 +1161,75 @@ class Solo(unittest.TestCase):
 
 for _nazwa in [n for n in vars(Gra) if n.startswith("test_")]:
     setattr(Atrakcje, _nazwa, None)
+
+
+class Instrukcja(unittest.TestCase):
+    def setUp(self):
+        self.zegar = Zegar()
+        self.g = silnik.Silnik(PROBA, zegar=self.zegar, los=random.Random(4))
+        self.a, self.b = self.g.dolacz("Ala"), self.g.dolacz("Bolek")
+
+    def pilot(self, co, **reszta):
+        self.g.akcja(self.a, {"akcja": co, **reszta})
+
+    def plansze(self):
+        """Startuje i zbiera plansze, czekając, aż każda sama się skończy."""
+        self.pilot("start")
+        co = []
+        while self.g.s["faza"] == "instrukcja":
+            w = json.loads(json.dumps(self.g.widok_tv()))
+            self.assertEqual(w["zasady"]["nr"], len(co) + 1)
+            self.assertEqual(self.g.widok_gracza(self.b)["faza"], "instrukcja")
+            co.append(w["zasady"]["co"])
+            self.assertLess(len(co), 9)
+            self.zegar.t += CZASY["instrukcja"] + 0.1
+            self.g.tyknij()
+        self.assertEqual(w["zasady"]["ile"], len(co))
+        self.assertEqual((self.g.s["faza"], self.g.s["runda"]), ("wybor", 1))
+        self.assertNotIn("zasady", self.g.widok_tv())
+        return co
+
+    def test_wszystkie_plansze_a_potem_pierwsza_runda(self):
+        self.assertTrue(self.g.widok_gracza(self.a)["instrukcja"])
+        self.assertEqual(self.plansze(), ["gra", "joker", "kolo", "koncowka"])
+
+    def test_bez_atrakcji_nie_ma_kola(self):
+        self.pilot("atrakcje", tak=False)
+        self.assertEqual(self.plansze(), ["gra", "joker", "koncowka"])
+
+    def test_wylaczona_i_tylko_przez_pilota(self):
+        with self.assertRaises(BladGry):
+            self.g.akcja(self.b, {"akcja": "instrukcja", "tak": False})
+        self.pilot("instrukcja", tak="nie")
+        self.assertTrue(self.g.s["instrukcja"])
+        self.pilot("instrukcja", tak=False)
+        self.pilot("start")
+        self.assertEqual(self.g.s["faza"], "wybor")
+        self.pilot("instrukcja", tak=True)              # w trakcie gry przełącznik nic nie robi
+        self.assertFalse(self.g.s["instrukcja"])
+
+    def test_dalej_i_pomin(self):
+        self.pilot("start"), self.pilot("dalej")
+        self.assertEqual(self.g.widok_tv()["zasady"]["co"], "joker")
+        with self.assertRaises(BladGry):
+            self.g.akcja(self.b, {"akcja": "pomin"})
+        self.pilot("pauza"), self.pilot("pomin")
+        self.assertEqual((self.g.s["faza"], self.g.s["runda"], self.g.s["pauza"]), ("wybor", 1, None))
+
+    def test_wznowienie_w_trakcie(self):
+        self.pilot("start"), self.pilot("dalej"), self.pilot("pauza")
+        self.g = silnik.Silnik(PROBA, zegar=self.zegar, stan=json.loads(json.dumps(self.g.s)))
+        self.pilot("pauza")
+        self.assertEqual(self.g.widok_tv()["zasady"]["co"], "joker")
+        self.pilot("dalej"), self.pilot("dalej"), self.pilot("dalej")
+        self.assertEqual((self.g.s["faza"], self.g.s["runda"]), ("wybor", 1))
+
+    def test_w_rewanzu_wylaczona_ale_mozna_wlaczyc(self):
+        self.g._faza("koniec")
+        self.pilot("od_nowa")
+        self.assertFalse(self.g.widok_gracza(self.a)["instrukcja"])
+        self.pilot("instrukcja", tak=True)
+        self.assertEqual(len(self.plansze()), 4)
 
 
 if __name__ == "__main__":

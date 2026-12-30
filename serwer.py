@@ -21,6 +21,7 @@ import urllib.parse
 KATALOG = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(KATALOG / "vendor"), str(KATALOG / "narzedzia")]
 import segno  # noqa: E402
+import boty  # noqa: E402
 import od_was  # noqa: E402
 from pytania import linki_audio, numery_utworow, odkoduj, typ_obrazka, wczytaj_zdjecia, wersja  # noqa: E402
 from silnik import BladGry, Silnik  # noqa: E402
@@ -112,6 +113,8 @@ class Gra:
         self.ekrany = {}
         plik_pytan = KATALOG / "proba.json" if opcje.proba else opcje.pytania
         self.dane, self.wersja, self.zdjecia = odkoduj(plik_pytan), wersja(plik_pytan), wczytaj_zdjecia()
+        if opcje.boty:
+            boty.powiel_kategorie(self.dane)
         self.dane["zadania"] = wczytaj_zadania()      # osobno od pytań: zmiana wyzwań nie kasuje trwającej gry
         stan = pathlib.Path(opcje.stan)
         self.plik_gry = stan / ("proba.json" if opcje.proba else "gra.json")
@@ -302,6 +305,8 @@ class Serwer(http.server.ThreadingHTTPServer):
 def main():
     ap = argparse.ArgumentParser(description="Sylwestrowy pubquiz", epilog="./start.sh --sprawdz sprawdza, czy na tym laptopie wszystko zadziała.")
     ap.add_argument("--proba", action="store_true", help="krótki zestaw próbny, bez spoilerów")
+    ap.add_argument("--boty", type=int, nargs="?", const=7, default=0, choices=range(1, 9), metavar="ILE",
+                    help="pokaz: boty (domyślnie 7) grają losowo na pytaniach próbnych")
     ap.add_argument("--nowa", action="store_true", help="porzuć przerwaną grę i zacznij nową")
     ap.add_argument("--od-nowa", action="store_true", help="nowa gra i odblokowanie rozegranych kategorii")
     ap.add_argument("--port", type=int, default=8080)
@@ -310,6 +315,7 @@ def main():
     ap.add_argument("--stan", default=KATALOG / "stan", help=argparse.SUPPRESS)
     ap.add_argument("--pytania", default=KATALOG / "pytania.dat", help=argparse.SUPPRESS)
     opcje = ap.parse_args()
+    opcje.proba = opcje.proba or bool(opcje.boty)      # boty nigdy nie pokazują prawdziwych pytań
     try:
         serwer = Serwer(("0.0.0.0", opcje.port), Obsluga)
     except OSError:
@@ -320,6 +326,9 @@ def main():
         print("UWAGA: laptop nie jest w żadnej sieci, więc telefony się nie połączą. Włącz Wi-Fi i uruchom grę ponownie.")
     threading.Thread(target=gra.zegar, daemon=True).start()
     threading.Thread(target=gra.szukaj_audio, daemon=True).start()
+    if opcje.boty:
+        threading.Thread(target=boty.Boty(gra.silnik, opcje.boty).petla, args=(gra.blokada,), daemon=True).start()
+        print(f"Boty:       same zaczną po {boty.START_PO} s. Jeśli dołączysz telefonem, dostaniesz pilota i start należy do Ciebie.")
     print(f"Telefony:   http://{gra.adres}/\nTelewizor:  http://localhost:{opcje.port}/tv\nKoniec:     Ctrl+C", flush=True)
     try:
         serwer.serve_forever()

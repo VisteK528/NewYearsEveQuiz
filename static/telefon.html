@@ -94,9 +94,8 @@ function ktoryEkran(s) {
   if (!s.ja) return "dolacz";
   if (!s.ja.druzyna) return "druzyny:" + JSON.stringify(s.druzyny.map(d => [d.id, d.gracze]));
   if (s.pauza) return "pauza:" + s.pauza;
-  if (s.faza === "poczekalnia") return "poczekalnia:" + JSON.stringify([s.druzyny, s.bez_druzyny, s.gracze, s.ja.pilot, s.liczba_rund, s.otwarte, s.atrakcje, s.solo, s.czeka_muzyka]);
+  if (s.faza === "poczekalnia") return "poczekalnia:" + JSON.stringify([s.druzyny, s.bez_druzyny, s.gracze, s.ja.pilot, s.liczba_rund, s.otwarte, s.atrakcje, s.instrukcja, s.solo, s.czeka_muzyka]);
   if (s.faza === "zapowiedz") return `zapowiedz:${s.klucz}:${moja(s).gra_jokera}`;
-  if (s.faza === "pojedynek_typy") return `pojedynek_typy:${s.klucz}:${s.moj_typ}`;
   if (s.faza === "zadanie") return `zadanie:${s.klucz}:${s.moj_glos}`;
   if (s.faza === "pytanie" && s.mroz > 0) return `mroz:${s.klucz}`;
   if (s.faza === "odpowiedz") return `odpowiedz:${s.klucz}:${s.moge_sie_odwolac}`;
@@ -120,7 +119,9 @@ const EKRANY = {
       <p>Pytania otwarte</p><div class="obok"><button class="guzik ${s.otwarte ? "" : "drugi"}" data-otwarte="true" aria-pressed="${s.otwarte}">Włączone</button><button class="guzik ${s.otwarte ? "drugi" : ""}" data-otwarte="false" aria-pressed="${!s.otwarte}">Wyłączone</button></div>
       <p class="mniej">${s.otwarte ? "Część odpowiedzi trzeba wpisać na telefonie." : "Nic nie trzeba pisać: zamiast tego są odpowiedzi do wyboru."}</p>
       <p>Koło, sabotaż i wielka końcówka</p><div class="obok"><button class="guzik ${s.atrakcje ? "" : "drugi"}" data-atrakcje="true" aria-pressed="${s.atrakcje}">Włączone</button><button class="guzik ${s.atrakcje ? "drugi" : ""}" data-atrakcje="false" aria-pressed="${!s.atrakcje}">Wyłączone</button></div>
-      <p class="mniej">${s.atrakcje ? "Co drugą rundę kręci się koło, rywalom można przeszkadzać kartami, a przed finałem są odliczanie i pojedynek liderów." : "Zwykły quiz, bez niespodzianek."}</p>
+      <p class="mniej">${s.atrakcje ? "Co drugą rundę kręci się koło, rywalom można przeszkadzać kartami, a przed finałem jest odliczanie: 10 szybkich pytań." : "Zwykły quiz, bez niespodzianek."}</p>
+      <p>Szybka instrukcja</p><div class="obok"><button class="guzik ${s.instrukcja ? "" : "drugi"}" data-instrukcja="true" aria-pressed="${s.instrukcja}">Włączona</button><button class="guzik ${s.instrukcja ? "drugi" : ""}" data-instrukcja="false" aria-pressed="${!s.instrukcja}">Wyłączona</button></div>
+      <p class="mniej">${s.instrukcja ? "Przed pierwszą rundą telewizor pokaże zasady. Zajmie to niecałą minutę, a w każdej chwili można je pominąć." : "Gra zacznie się od razu od wyboru kategorii."}</p>
       ${s.solo ? "" : `<p>Losuj składy, liczba drużyn</p><div class="obok"><button class="guzik drugi" data-losuj="2">2</button><button class="guzik drugi" data-losuj="3">3</button><button class="guzik drugi" data-losuj="4">4</button></div>`}</div>
       <div class="ramka"><h2>Gracze</h2>${s.gracze.map(g => `<div class="wiersz"><span>${esc(g.imie)}${g.aktywny ? "" : " (offline)"}</span>${g.id === s.ja.id ? "<span></span>" : `<span><button data-przekaz="${g.id}">Daj pilota</button> <button data-usun="${g.id}">Usuń</button></span>`}</div>`).join("")}</div>
       ${s.czeka_muzyka ? `<p class="mniej">Muzyka jeszcze się nie wczytała. Po starcie w tej chwili kategorii z piosenkami nie będzie w losowaniu.</p>` : ""}
@@ -134,6 +135,7 @@ const EKRANY = {
   },
   kolo: s => s.kreci === s.ja.druzyna ? `<div class="srodek" style="gap:2rem"><h1>${T("Kręcisz", "Kręcicie")} kołem!</h1><button class="krec" data-akcja="krec">Zakręć!</button>${T("", `<p class="mniej">Wystarczy, że dotknie jedna osoba.</p>`)}</div>`
     : `<div class="srodek"><p class="mniej">Kołem kręci</p><h1>${esc(druzyna(s, s.kreci)?.nazwa)}</h1></div>`,
+  instrukcja: () => EKRANY.kreci(),
   kreci: () => `<div class="srodek"><div class="emoji">👀</div><h1>${T("Patrz", "Patrzcie")} na telewizor</h1></div>`,
   kolo_wynik: s => `<div class="srodek"><div style="font-size:4rem;line-height:1.1">${s.wypadlo.ikona}</div><h1>${esc(s.wypadlo.nazwa)}</h1><p>${esc(s.wypadlo.opis)}</p>
     ${s.nowa_karta ? `<div class="ramka"><p class="mniej">${T("Twoja", "Wasza")} nowa karta</p><h2>${s.nowa_karta.ikona} ${esc(s.nowa_karta.nazwa)}</h2><p>${esc(s.nowa_karta.opis)}</p></div>` : ""}</div>`,
@@ -144,12 +146,6 @@ const EKRANY = {
       <p class="mniej" style="text-align:center">${s.moj_glos === null ? "Zagłosuj, gdy będzie po wszystkim." : "Głos oddany."}</p>`; },
   po_zadaniu: s => `<div class="srodek"><h1>${{zaliczone: "Zaliczone!", niezaliczone: "Tym razem nie", odpuszczone: "Wyzwanie odpuszczone"}[s.zadanie.wynik]}</h1>${s.zadanie.wynik === "zaliczone" ? `<p>+${punkty(s.zadanie.pkt)} dla: ${esc(druzyna(s, s.zadanie.druzyna)?.nazwa)}</p>` : ""}</div>`,
   odliczanie_start: s => `<div class="srodek"><div style="font-size:4rem;line-height:1.1">⏳</div><h1>Odliczanie!</h1><p>${s.ile_pytan} szybkich pytań, na każde 10 sekund. Trzy ostatnie są za dwa punkty.</p></div>`,
-  pojedynek_typy: s => { const p = s.pojedynek, para = p.druzyny.map(id => druzyna(s, id));
-    if (p.druzyny.includes(s.ja.druzyna)) return `<div class="srodek"><p class="mniej">${T("Grasz", "Gracie")} w pojedynku. Rywalizacja z:</p><h1>${esc(para.find(d => d.id !== s.ja.druzyna).nazwa)}</h1><p>Trzy szybkie pytania. Do zabrania jest ${punkty(p.stawka)}.</p></div>`;
-    return `<h1>Kto wygra pojedynek?</h1><p>Trafny typ to ${punkty(p.za_typ)}.</p>${para.map(d => `<button class="opcja ${s.moj_typ === d.id ? "wybrana" : ""}" data-typ="${d.id}">${kropka(d)}<span>${esc(d.nazwa)}<small>${punkty(d.punkty)}</small></span></button>`).join("")}${s.moj_typ ? `<p class="mniej">Typ przyjęty. ${T("Możesz", "Możecie")} go jeszcze zmienić.</p>` : ""}`; },
-  pojedynek_wynik: s => { const p = s.pojedynek, ja = s.ja.druzyna, gralem = p.druzyny.includes(ja), w = p.zwyciezca && druzyna(s, p.zwyciezca);
-    const ile = !w ? 0 : gralem ? ja === w.id ? p.ile : -p.ile : s.moj_typ === w.id ? p.za_typ : 0;
-    return `<div class="srodek"><p class="mniej">Pojedynek liderów</p><h1>${w ? `Wygrywa ${esc(w.nazwa)}` : "Remis"}</h1><div class="duze ${ile > 0 ? "dobrze" : ile < 0 ? "zle" : ""}">${zeZnakiem(ile)}</div>${!gralem && s.moj_typ && w ? `<p>${ile ? "Dobry typ!" : "Tym razem typ nietrafiony."}</p>` : ""}</div>`; },
   mroz: s => `<div class="srodek"><div style="font-size:5rem;line-height:1.1">❄️</div><h1>${T("Mróz!", "Zamrożeni!")}</h1><p>Mrozi ${T("Cię", "Was")}: ${esc(sprawca(s)?.nazwa)}</p><div class="duze liczby" id="odwilz"></div><p class="mniej">Pytanie widać na telewizorze. ${T("Pomyśl, zaraz odpowiesz.", "Naradźcie się, zaraz odpowiecie.")}</p></div>`,
   zapowiedz: s => { const d = moja(s);
     return `<div class="srodek"><div style="font-size:4rem;line-height:1">${s.kategoria.ikona}</div><h1>${esc(s.kategoria.nazwa)}</h1><p class="mniej">${esc(s.kategoria.opis)}</p></div>
@@ -157,7 +153,6 @@ const EKRANY = {
       ${d.gra_jokera ? `<button class="guzik drugi" data-akcja="joker">Joker zagrany: punkty ×${d.mnoznik}. Cofnij</button>` : d.joker ? `<button class="guzik" data-akcja="joker">Zagraj jokera (punkty ×${d.mnoznik + 1})</button><p class="mniej" style="text-align:center">${T("Masz", "Macie")} jednego na całą grę.</p>` : `<p class="mniej" style="text-align:center">Joker już zużyty.</p>`}<div id="sabotaz" class="ramka" hidden></div>`; },
   pytanie: s => {
     const p = s.pytanie; if (!p) return "";
-    if (!s.gram && s.tryb === "pojedynek") return `<div class="srodek"><h1>Pojedynek trwa</h1><p>${s.moj_typ ? `${T("Trzymasz", "Trzymacie")} kciuki za: <b>${esc(druzyna(s, s.moj_typ).nazwa)}</b>` : T("Patrz na telewizor.", "Patrzcie na telewizor.")}</p></div>`;
     if (!s.gram) return `<div class="srodek"><h1>Dogrywka</h1><p>O zwycięstwo walczą liderzy. ${T("Trzymaj", "Trzymajcie")} kciuki.</p></div>`;
     const kto = sprawca(s);
     const glowa = `${p.odliczanie ? `<p class="mniej">${p.odliczanie}… za ${punkty(p.pkt)}</p>` : ""}${s.zamet ? `<p class="regula">🌀 Zamęt! Miesza ${T("Ci", "Wam")}: ${esc(kto?.nazwa)}</p>` : ""}${s.utrudnienie?.id === "pudlo" ? `<p class="mniej">💥 Zła odpowiedź zabiera punkt. Puste pole nic nie kosztuje.</p>` : ""}${p.autor ? `<p class="mniej">Pytanie od: ${esc(p.autor)}. Autor nie podpowiada.</p>` : ""}${p.tresc ? `<p class="pytanie">${esc(p.tresc)}</p>` : ""}${p.emoji ? `<div class="emoji">${esc(p.emoji)}</div>` : ""}${p.efekt ? `<p class="mniej">Zdjęcie oddala się na telewizorze.</p>` : p.zdjecie ? `<img class="foto" src="/zdjecie/${p.zdjecie}" alt="">` : ""}`;
@@ -176,7 +171,6 @@ const EKRANY = {
     return glowa + w + `<div id="druzynowa" hidden></div>`;
   },
   odpowiedz: s => { const o = s.odpowiedzi[s.ja.druzyna], p = s.pytanie, pkt = o ? o.pkt + (o.z_kieszeni || 0) : 0;
-    if (o && s.tryb === "pojedynek") return `<div class="srodek"><div class="duze ${o.pelna ? "dobrze" : "zle"}">${o.pelna ? "✓" : "✗"}</div><p class="mniej">Poprawna odpowiedź</p><h2>${esc(p.poprawna)}</h2><p>Stan pojedynku: <b>${s.pojedynek.wynik[s.ja.druzyna]}:${s.pojedynek.wynik[s.pojedynek.druzyny.find(id => id !== s.ja.druzyna)]}</b></p></div>`;
     if (!o) return `<div class="srodek"><p class="mniej">Poprawna odpowiedź</p><h1>${esc(p.poprawna)}</h1></div>`;
     return `<div class="srodek"><div class="duze ${pkt > 0 ? "dobrze" : "zle"}">${zeZnakiem(pkt)}</div>
       ${o.skradzione ? `<p><b>🧤 ${punkty(o.skradzione)} z ${T("Twojej", "Waszej")} kieszeni ma teraz: ${esc(druzyna(s, o.zlodziej)?.nazwa)}</b></p>` : ""}${o.z_kieszeni ? `<p><b>🧤 W tym z cudzej kieszeni: ${o.z_kieszeni}</b></p>` : ""}${o.pierwsza ? `<p><b>⚡ Najszybsza dobra odpowiedź: +1</b></p>` : ""}<p class="mniej">Poprawna odpowiedź</p><h2>${esc(p.poprawna)}</h2>
@@ -260,7 +254,8 @@ function pokazDruzynowa(s) {
 function pokazPilota(s) {
   const gra = s.ja && !["poczekalnia", "koniec"].includes(s.faza);
   let w = "";
-  if (gra && s.ja.pilot) w = `<div class="obok"><button data-akcja="pauza">${s.pauza ? "Wznów" : "Pauza"}</button>${s.pauza ? "" : `<button data-pewne="dalej">Dalej</button>${s.faza === "pytanie" ? `<button data-pewne="pomin">Unieważnij</button>` : ""}`}</div>`;
+  if (gra && s.ja.pilot && s.faza === "instrukcja" && !s.pauza) w = `<div class="obok"><button data-akcja="pauza">Pauza</button><button data-akcja="dalej">Dalej</button><button data-pewne="pomin">Pomiń instrukcję</button></div>`;
+  else if (gra && s.ja.pilot) w = `<div class="obok"><button data-akcja="pauza">${s.pauza ? "Wznów" : "Pauza"}</button>${s.pauza ? "" : `<button data-pewne="dalej">Dalej</button>${s.faza === "pytanie" ? `<button data-pewne="pomin">Unieważnij</button>` : ""}`}</div>`;
   else if (s.ja && !s.ja.pilot && s.ja.moge_przejac) w = `<div class="obok"><button data-akcja="przejmij">Osoba z pilotem zniknęła. Przejmij pilota</button></div>`;
   $("pilot").hidden = !w; wstaw("pilot", w);
 }
@@ -279,11 +274,11 @@ document.addEventListener("click", async e => {
     else { b.classList.add("pewne"); const stary = b.textContent; b.textContent = "Na pewno?"; setTimeout(() => { b.classList.remove("pewne"); b.textContent = stary; }, 2500); }
   } else if (d.akcja) wyslij({akcja: d.akcja});
   else if ("karta" in d) { karta = d.karta || null; pokazSabotaz(stan); }
-  else if (d.typ) wyslij({akcja: "typuj", id: d.typ});
   else if (d.cel) wyslij({akcja: "sabotaz", karta, cel: d.cel});
   else if ("cofnij" in d) { karta = null; wyslij({akcja: "sabotaz"}); }
   else if (d.solo) wyslij({akcja: "solo", tak: d.solo === "true"});
   else if (d.atrakcje) wyslij({akcja: "atrakcje", tak: d.atrakcje === "true"});
+  else if (d.instrukcja) wyslij({akcja: "instrukcja", tak: d.instrukcja === "true"});
   else if (d.druzyna) wyslij({akcja: "druzyna", id: d.druzyna});
   else if ("zmien" in d) { ekranKlucz = "zmiana"; $("ekran").innerHTML = EKRANY.druzyny(stan) ; zmieniam = true; }
   else if (d.rundy) wyslij({akcja: "rundy", ile: +d.rundy});
