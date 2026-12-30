@@ -52,7 +52,7 @@ class OdWas(unittest.TestCase):
         self.assertTrue(all(len({p["autor"] for p in x["pytania"]}) == 3 for x in k))
         rozegrana = k[0]["id"]
         od_was.dodaj(od_was.odczytaj(kod("Jan", [pf(i, "Jan") for i in range(6)])))
-        nowe = od_was.kategorie(od_was.wczytaj(), ["rap", rozegrana])
+        nowe = od_was.kategorie(od_was.wczytaj(), ["rap", rozegrana, rozegrana + "#0"])
         self.assertEqual(nowe[0]["id"], rozegrana)
         self.assertFalse({p["tresc"] for p in nowe[1]["pytania"]} & {p["tresc"] for p in nowe[0]["pytania"]})
         self.assertEqual(od_was.kategorie(od_was.wczytaj()[:6]), [])

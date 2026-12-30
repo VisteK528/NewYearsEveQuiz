@@ -87,7 +87,7 @@ def kategorie(pytania, rozegrane=()):
     po_skrocie = {skrot(p): p for p in pytania}
     grupy = []
     for kid in rozegrane:
-        if kid.startswith(PRZEDROSTEK):
+        if kid.startswith(PRZEDROSTEK) and "#" not in kid:      # „#” to pojedyncze pytania, tu liczą się całe kategorie
             skroty = kid[len(PRZEDROSTEK):].split("-")
             if all(x in po_skrocie for x in skroty):
                 grupy.append(skroty)
@@ -102,7 +102,7 @@ def kategorie(pytania, rozegrane=()):
     ile = min(max(0, NAJWIECEJ - len(grupy)), len(kolejka) // W_RUNDZIE)
     grupy += [kolejka[i::ile][:W_RUNDZIE] for i in range(ile)]
     return [{"id": PRZEDROSTEK + "-".join(g), "nazwa": "Pytania od Was" + (f" {nr}" if len(grupy) > 1 else ""), "ikona": "💌",
-             "grupa": "Od Was", "opis": "Autor pytania siedzi cicho i nie podpowiada swojej drużynie",
+             "grupa": "Od Was", "opis": "Autor pytania siedzi cicho i nie podpowiada",
              "pytania": [po_skrocie[x] for x in g]} for nr, g in enumerate(grupy, 1)]
 
 

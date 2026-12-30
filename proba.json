@@ -53,7 +53,7 @@
      "tresc": "Ile minut ma doba?",
      "odpowiedz": 1440,
      "jednostka": "minut",
-     "ciekawostka": "24 razy 60. Punkty zgarnia drużyna, która jest najbliżej.",
+     "ciekawostka": "24 razy 60. Punkty zgarnia najbliższa odpowiedź.",
      "zle": [
       60,
       365,
@@ -257,6 +257,184 @@
    "odpowiedz": 365,
    "jednostka": "dni",
    "ciekawostka": "Dogrywkę wygrywa najbliższa odpowiedź."
+  }
+ ],
+ "szybkie": [
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Ile nóg ma pies?",
+   "opcje": [
+    "4",
+    "2",
+    "6",
+    "8"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Jaki kolor ma śnieg?",
+   "opcje": [
+    "Biały",
+    "Czarny",
+    "Zielony",
+    "Różowy"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Ile to 2 + 2?",
+   "opcje": [
+    "4",
+    "3",
+    "5",
+    "22"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Co się pije o północy?",
+   "opcje": [
+    "Szampana",
+    "Olej",
+    "Barszcz",
+    "Syrop"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Jaki dzień jest po piątku?",
+   "opcje": [
+    "Sobota",
+    "Środa",
+    "Czwartek",
+    "Wtorek"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Które zwierzę robi „mu”?",
+   "opcje": [
+    "Krowa",
+    "Kot",
+    "Żaba",
+    "Kura"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Ile minut ma godzina?",
+   "opcje": [
+    "60",
+    "24",
+    "100",
+    "12"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Co świeci w nocy?",
+   "opcje": [
+    "Księżyc",
+    "Kaloryfer",
+    "Dywan",
+    "Karp"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Która liczba jest największa?",
+   "opcje": [
+    "1000",
+    "100",
+    "10",
+    "1"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Stolica Francji to…",
+   "opcje": [
+    "Paryż",
+    "Rzym",
+    "Berlin",
+    "Radom"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Czym je się zupę?",
+   "opcje": [
+    "Łyżką",
+    "Widelcem",
+    "Grabiami",
+    "Nożem"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Ile kół ma rower?",
+   "opcje": [
+    "2",
+    "3",
+    "4",
+    "0"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Kto roznosi prezenty?",
+   "opcje": [
+    "Mikołaj",
+    "Listonosz",
+    "Smok",
+    "Dentysta"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Jaki miesiąc jest pierwszy?",
+   "opcje": [
+    "Styczeń",
+    "Maj",
+    "Lipiec",
+    "Grudzień"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Gdzie mieszka ryba?",
+   "opcje": [
+    "W wodzie",
+    "W lesie",
+    "W szafie",
+    "Na drzewie"
+   ]
+  },
+  {
+   "typ": "abcd",
+   "pkt": 1,
+   "tresc": "Co robi budzik?",
+   "opcje": [
+    "Dzwoni",
+    "Gotuje",
+    "Pływa",
+    "Rośnie"
+   ]
   }
  ]
 }

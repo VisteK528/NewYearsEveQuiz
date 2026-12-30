@@ -11,6 +11,7 @@ import os
 import pathlib
 import re
 import socket
+import socketserver
 import subprocess
 import sys
 import threading
@@ -28,9 +29,21 @@ TYPY = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", 
         ".woff2": "font/woff2", ".svg": "image/svg+xml"}
 
 
+def adresy_maca():
+    """macOS nie ma polecenia `ip`. en0 to Wi-Fi w MacBooku, dalsze numery to przejściówki z kablem sieciowym."""
+    adresy = []
+    for nr in range(10):
+        try:
+            wynik = subprocess.run(["ipconfig", "getifaddr", f"en{nr}"], capture_output=True, text=True, timeout=5)
+            adresy.append(str(ipaddress.IPv4Address(wynik.stdout.strip())))
+        except (OSError, ValueError, subprocess.SubprocessError):
+            continue
+    return adresy
+
+
 def adres_w_sieci():
     """Adres laptopa w domowym Wi-Fi (z pominięciem Dockera i VPN-ów)."""
-    kandydaci = []
+    kandydaci = adresy_maca() if sys.platform == "darwin" else []
     try:
         wynik = subprocess.run(["ip", "-brief", "-4", "addr"], capture_output=True, text=True, timeout=5).stdout
         for linia in wynik.splitlines():
@@ -65,6 +78,18 @@ def wczytaj(plik, domyslnie=None):
         return domyslnie
 
 
+def wczytaj_zadania(plik=KATALOG / "zadania.json"):
+    """Wyzwania z koła fortuny. Zepsuty plik nie może zatrzymać gry: wtedy koło kręci się bez wyzwań."""
+    try:
+        zadania = json.loads(plik.read_text("utf-8"))
+        if not isinstance(zadania, list) or not all(isinstance(z, str) for z in zadania):
+            raise ValueError("to ma być lista tekstów w cudzysłowach")
+        return list(dict.fromkeys(z.strip() for z in zadania if z.strip()))
+    except (OSError, ValueError) as blad:
+        print(f"Gram bez wyzwań, bo nie da się wczytać pliku {plik.name}: {blad}", file=sys.stderr)
+        return []
+
+
 EKRAN_ZNIKA = 3           # po tylu sekundach ciszy okno TV uznajemy za zamknięte
 
 
@@ -87,6 +112,7 @@ class Gra:
         self.ekrany = {}
         plik_pytan = KATALOG / "proba.json" if opcje.proba else opcje.pytania
         self.dane, self.wersja, self.zdjecia = odkoduj(plik_pytan), wersja(plik_pytan), wczytaj_zdjecia()
+        self.dane["zadania"] = wczytaj_zadania()      # osobno od pytań: zmiana wyzwań nie kasuje trwającej gry
         stan = pathlib.Path(opcje.stan)
         self.plik_gry = stan / ("proba.json" if opcje.proba else "gra.json")
         self.plik_rozegranych = None if opcje.proba else stan / "rozegrane.json"
@@ -263,13 +289,18 @@ class Serwer(http.server.ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 64
 
+    def server_bind(self):
+        # Zwykły HTTPServer pyta tu o nazwę komputera, na co macOS potrafi czekać nawet pół minuty.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "pubquiz", self.server_address[1]
+
     def handle_error(self, request, client_address):
         if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
             super().handle_error(request, client_address)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Sylwestrowy pubquiz")
+    ap = argparse.ArgumentParser(description="Sylwestrowy pubquiz", epilog="./start.sh --sprawdz sprawdza, czy na tym laptopie wszystko zadziała.")
     ap.add_argument("--proba", action="store_true", help="krótki zestaw próbny, bez spoilerów")
     ap.add_argument("--nowa", action="store_true", help="porzuć przerwaną grę i zacznij nową")
     ap.add_argument("--od-nowa", action="store_true", help="nowa gra i odblokowanie rozegranych kategorii")
@@ -285,6 +316,8 @@ def main():
         sys.exit(f"Port {opcje.port} jest zajęty przez grę albo inny program. Inny port: ./start.sh --port 8090")
     blokada = zajmij_stan(opcje)      # noqa: F841 (plik musi zostać otwarty do końca gry)
     Obsluga.gra = gra = Gra(opcje)
+    if gra.adres.startswith("127."):
+        print("UWAGA: laptop nie jest w żadnej sieci, więc telefony się nie połączą. Włącz Wi-Fi i uruchom grę ponownie.")
     threading.Thread(target=gra.zegar, daemon=True).start()
     threading.Thread(target=gra.szukaj_audio, daemon=True).start()
     print(f"Telefony:   http://{gra.adres}/\nTelewizor:  http://localhost:{opcje.port}/tv\nKoniec:     Ctrl+C", flush=True)

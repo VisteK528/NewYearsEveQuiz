@@ -10,6 +10,7 @@ import base64
 import hashlib
 import json
 import pathlib
+import ssl
 import sys
 import urllib.request
 import zipfile
@@ -39,7 +40,7 @@ def odkoduj(plik):
 
 
 def wczytaj_katalog(katalog):
-    dane = {"kategorie": [], "final": [], "dogrywka": []}
+    dane = {"kategorie": [], "final": [], "dogrywka": [], "szybkie": []}
     for plik in sorted(pathlib.Path(katalog).glob("*.json")):
         for klucz, lista in json.loads(plik.read_text("utf-8")).items():
             dane[klucz].extend(lista)
@@ -62,12 +63,20 @@ def typ_obrazka(b):
     return "image/png" if b[:4] == b"\x89PNG" else "image/webp" if b[8:12] == b"WEBP" else "image/jpeg"
 
 
+def certyfikaty():
+    """Python z python.org na Macu nie ma własnych certyfikatów i bez tego nie połączy się z iTunes."""
+    kontekst, systemowe = ssl.create_default_context(), pathlib.Path("/etc/ssl/cert.pem")
+    if not kontekst.cert_store_stats()["x509_ca"] and systemowe.exists():
+        kontekst.load_verify_locations(systemowe)
+    return kontekst
+
+
 def linki_audio(numery, kraj="PL"):
     """{numer utworu: (link do fragmentu, wykonawca, tytuł)} z publicznego katalogu iTunes."""
     wynik, numery = {}, [str(n) for n in numery]
     for i in range(0, len(numery), 50):
         adres = f"https://itunes.apple.com/lookup?country={kraj}&entity=song&id={','.join(numery[i:i + 50])}"
-        with urllib.request.urlopen(adres, timeout=15) as odp:
+        with urllib.request.urlopen(adres, timeout=15, context=certyfikaty()) as odp:
             for r in json.load(odp)["results"]:
                 if r.get("previewUrl", "").startswith("https://"):
                     wynik[str(r["trackId"])] = (r["previewUrl"], r["artistName"], r["trackName"])
@@ -89,14 +98,17 @@ def problemy(dane):
     for kid, pytania in grupy:
         if len(pytania) < PYTAN_W_RUNDZIE:
             zle.append(f"{kid}: tylko {len(pytania)} pytań")
-    for kid, pytania in grupy + [("final", dane["final"]), ("dogrywka", dane["dogrywka"])]:
+    for i, p in enumerate(dane.get("szybkie", []), 1):      # dziesięć sekund to mało, więc musi być krótko
+        if p.get("typ") != "abcd" or len(p.get("tresc", "")) > 80 or max(map(len, p.get("opcje") or [""])) > 26:
+            zle.append(f"szybkie nr {i}: za długie albo nie ABCD")
+    for kid, pytania in grupy + [("final", dane["final"]), ("dogrywka", dane["dogrywka"]), ("szybkie", dane.get("szybkie", []))]:
         for i, p in enumerate(pytania, 1):
             gdzie, typ = f"{kid} nr {i}", p.get("typ")
             brak = [x for x in POLA.get(typ, ["typ"]) if p.get(x) in (None, "", [])]
             if brak or typ not in POLA:
                 zle.append(f"{gdzie}: brakuje {brak or 'poprawnego typu'}")
                 continue
-            if not p.get("ciekawostka"):
+            if not p.get("ciekawostka") and kid != "szybkie":
                 zle.append(f"{gdzie}: brak ciekawostki")
             if p.get("pkt", 1) not in (1, 2, 3):
                 zle.append(f"{gdzie}: dziwna liczba punktów")
@@ -145,7 +157,7 @@ def sprawdz(z_audio):
     dane = odkoduj(PLIK)
     zle = problemy(dane)
     if z_audio:
-        numery = numery_utworow(dane)
+        numery, kontekst = numery_utworow(dane), certyfikaty()
         linki = linki_audio(numery)
         for kid, nr, p in ((k["id"], i, p) for k in dane["kategorie"] for i, p in enumerate(k["pytania"], 1)):
             if p["typ"] != "audio":
@@ -155,7 +167,7 @@ def sprawdz(z_audio):
                 continue
             zadanie = urllib.request.Request(linki[str(p["utwor"])][0], headers={"Range": "bytes=0-2047"})
             try:
-                with urllib.request.urlopen(zadanie, timeout=15) as odp:
+                with urllib.request.urlopen(zadanie, timeout=15, context=kontekst) as odp:
                     if odp.status not in (200, 206) or b"ftyp" not in odp.read(2048)[:64]:
                         zle.append(f"{kid} nr {nr}: fragment się nie odtworzy")
             except OSError as blad:
@@ -166,7 +178,7 @@ def sprawdz(z_audio):
     print("Typy:", dict(Counter(p["typ"] for p in wszystkie)), "| ze zdjęciem w pytaniu:",
           sum(bool(p.get("zdjecie")) for p in wszystkie), "| przy odpowiedzi:", sum(bool(p.get("zdjecie_po")) for p in wszystkie))
     print(f"Kategorie: {len(dane['kategorie'])}, pytania: {sum(len(k['pytania']) for k in dane['kategorie'])}, "
-          f"finały: {len(dane['final'])}, dogrywki: {len(dane['dogrywka'])}")
+          f"finały: {len(dane['final'])}, dogrywki: {len(dane['dogrywka'])}, szybkie: {len(dane.get('szybkie', []))}")
     print("\n".join(zle) or "Wszystko w porządku")
     return not zle
 

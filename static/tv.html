@@ -34,11 +34,12 @@ main.wejscie #tresc > * { animation: wejscie .45s cubic-bezier(.2,.8,.3,1) both;
 .poczekalnia-tlo header, .poczekalnia-tlo #dol { display: none; }
 .druzyna { display: flex; align-items: center; gap: .9rem; padding: .8rem 1.5rem; border-radius: 99rem; background: #0000003d; font-size: 1.6rem; font-weight: 700; min-width: 0; }
 .druzyna span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#dol.duzo { gap: .6rem; } .duzo .druzyna { font-size: 1.3rem; padding: .7rem .95rem; gap: .5rem; } .duzo .druzyna .pkt { font-size: 1.6rem; }
+#dol.duzo { gap: .6rem; } .druzyna.krotka span:first-of-type { text-overflow: clip; } .duzo .druzyna { font-size: calc(1.3rem * var(--pasek, 1)); padding: .7rem calc(.95rem * var(--pasek, 1)); gap: calc(.5rem * var(--pasek, 1)); } .duzo .druzyna .pkt { font-size: calc(1.6rem * var(--pasek, 1)); }
 .druzyna .pkt { font-family: var(--szyld); font-weight: 400; font-size: 1.9rem; }
 .druzyna.gotowa { background: var(--krem); color: var(--atrament); }
 .druzyna.gotowa::after { content: "✓"; font-weight: 900; color: var(--dobrze); }
-.znak-jokera { font-size: 1.1rem; font-weight: 800; background: var(--mosiadz); color: var(--atrament); border-radius: .5rem; padding: .15rem .6rem; }
+.duzo .atak-na { font-size: calc(1.5rem * var(--pasek, 1)); }
+.znak-jokera { font-size: 1.1rem; font-weight: 800; background: var(--mosiadz); color: var(--atrament); border-radius: .5rem; padding: .15rem .6rem; } .duzo .znak-jokera { font-size: calc(1.1rem * var(--pasek, 1)); padding: .1rem .35rem; }
 
 /* poczekalnia */
 .poczekalnia { display: grid; grid-template-columns: 1fr auto; gap: 5rem; width: 100%; align-items: center; }
@@ -61,6 +62,8 @@ main.wejscie #tresc > * { animation: wejscie .45s cubic-bezier(.2,.8,.3,1) both;
 .kafel .ikona { font-size: 2.7rem; line-height: 1; }
 .kafel b { font-size: 1.46rem; line-height: 1.12; font-weight: 800; text-wrap: balance; }
 .plansza.srednio { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; }
+.plansza.piec { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem; }
+.piec .kafel { height: 7.7rem; padding: .7rem 1.1rem; gap: .9rem; } .piec .kafel .ikona { font-size: 3rem; } .piec .kafel b { font-size: 1.6rem; }
 .srednio .kafel { height: 8.4rem; padding: .8rem 1.4rem; gap: 1.1rem; } .srednio .kafel .ikona { font-size: 3.4rem; } .srednio .kafel b { font-size: 1.85rem; }
 .srednio .kafel:nth-last-child(n+13), .srednio .kafel:nth-last-child(n+13) ~ .kafel { height: 7.5rem; }
 .kafel small { display: block; font-size: 1.2rem; font-weight: 600; opacity: .65; }
@@ -159,6 +162,46 @@ main.wejscie #tresc > * { animation: wejscie .45s cubic-bezier(.2,.8,.3,1) both;
 .tabela h1 { font-size: 4rem; margin-bottom: .8rem; }
 .polnoc { margin-top: 1.4rem; font-size: 2.2rem; font-weight: 600; justify-self: center; }
 .polnoc b { font: 400 3rem var(--szyld); color: var(--mosiadz); margin-left: .8rem; }
+.lup { margin-top: 1.4rem; font-size: 2.2rem; font-weight: 700; justify-self: center; display: flex; align-items: center; gap: .9rem; }
+
+/* koło fortuny */
+.z-kolem { display: grid; grid-template-columns: 41rem 1fr; gap: 5rem; align-items: center; width: 100%; }
+.kolo { position: relative; width: 41rem; height: 41rem; filter: drop-shadow(0 1.2rem 2rem #0007); }
+.kolo svg { width: 100%; height: 100%; display: block; }
+.kolo #tarcza { transform-origin: 0 0; will-change: transform; }
+.kolo text { font-family: var(--tekst); font-weight: 800; }
+.kolo::after { content: ""; position: absolute; right: -1.6rem; top: 50%; margin-top: -1.8rem; border: 1.8rem solid transparent; border-right: 3.6rem solid var(--krem); border-left: 0; }
+.obok-kola h1 { font-size: 5.4rem; } .obok-kola p { font-size: 2.4rem; line-height: 1.35; margin-top: 1.6rem; max-width: 22em; }
+.obok-kola .rodzaj { font-size: 1.9rem; font-weight: 800; color: var(--mosiadz); margin: 0 0 .8rem; }
+.obok-kola .ikona { font-size: 8rem; line-height: 1.15; }
+.wypadlo > * { animation: wejscie .45s cubic-bezier(.2,.8,.3,1) both; }
+.wyzwanie { text-align: center; max-width: 100rem; display: grid; gap: 2rem; justify-items: center; }
+.wyzwanie h1 { font-size: 4.6rem; max-width: 20em; line-height: 1.2; } .wyzwanie .kto { font-size: 2.6rem; font-weight: 800; display: flex; align-items: center; gap: 1rem; }
+.wyzwanie p { font-size: 2.1rem; font-weight: 600; color: var(--atrament-2); }
+.utrudnienie { background: var(--zle); color: #fff; border-radius: 99rem; padding: .35rem 1.3rem; font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
+.atak-na { font-size: 1.8rem; line-height: 1; }
+#atak { position: fixed; z-index: 2; left: 50%; top: 1.6rem; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; width: 94rem; pointer-events: none; }
+#atak div { display: flex; align-items: center; gap: 1rem; background: var(--zle); color: #fff; font-size: 2rem; font-weight: 800; padding: .8rem 1.8rem; border-radius: 99rem; box-shadow: 0 .8rem 2rem #0008; animation: spada .4s cubic-bezier(.2,.8,.3,1.3) both; }
+#atak.sporo div { font-size: 1.5rem; padding: .5rem 1.2rem; gap: .6rem; } #atak.tlum { width: 98rem; gap: .5rem; } #atak.tlum div { font-size: 1.2rem; padding: .4rem 1rem; gap: .45rem; } #atak .kropka { border: .18rem solid #fff; }
+@keyframes spada { from { opacity: 0; transform: translateY(-6rem); } }
+
+/* odliczanie i pojedynek */
+.szybkie { display: grid; grid-template-columns: 27rem 1fr; gap: 3rem; width: 100%; align-items: center; }
+.cyfra { font: 400 26rem/1 var(--szyld); color: var(--mosiadz); text-align: center; letter-spacing: -.04em; } .cyfra.dwie { font-size: 19rem; }
+main.wejscie .cyfra { animation: cyfra .5s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes cyfra { from { opacity: 0; transform: scale(1.9); } }
+.szybkie .karta { min-height: 15rem; padding: 2rem 3rem; gap: 1.2rem; } .szybkie .karta h2 { font-size: 3.6rem; }
+.szybkie .prawa { display: grid; gap: 1.4rem; } .szybkie .opcja { min-height: 6.6rem; }
+.opcja .kto { margin-left: auto; display: flex; gap: .4rem; font-size: 2rem; } .opcja .kto .kropka { border: .2rem solid #fff; }
+.stan-pojedynku { display: grid; gap: 1.4rem; }
+.stan-pojedynku div { background: #0000003d; border-left: .9rem solid var(--k); border-radius: 1.4rem; padding: 1.2rem 1.6rem; display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.stan-pojedynku b { font-size: 1.9rem; line-height: 1.15; overflow-wrap: anywhere; } .stan-pojedynku strong { font: 400 5rem/1 var(--szyld); margin-left: auto; }
+.pojedynek { text-align: center; width: 100%; } .pojedynek > h1 { font-size: 6rem; } .pojedynek > p { font-size: 2.3rem; margin-top: 1.8rem; line-height: 1.4; }
+.rywale { display: grid; grid-template-columns: 1fr auto 1fr; gap: 3rem; margin-top: 3rem; }
+.rywale div { display: grid; align-content: center; background: var(--krem); color: var(--atrament); border-radius: 2rem; border-bottom: 1.2rem solid var(--k); padding: 2.6rem 2rem; min-width: 0; }
+.rywale b { display: block; font: 400 3.8rem/1.1 var(--szyld); overflow-wrap: anywhere; } .rywale small { font-size: 1.9rem; font-weight: 600; color: var(--atrament-2); }
+.rywale > span { align-self: center; font: 400 5rem var(--szyld); color: var(--mosiadz); }
+.typy { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 2rem; margin-top: 2rem; font-size: 2rem; font-weight: 700; } .typy span { display: flex; align-items: center; gap: .7rem; }
 
 /* koniec */
 .podium { display: flex; align-items: flex-end; justify-content: center; gap: 1.8rem; margin-top: 3rem; }
@@ -172,7 +215,7 @@ main.wejscie #tresc > * { animation: wejscie .45s cubic-bezier(.2,.8,.3,1) both;
 #nakladka h1 { font-size: 8rem; } #nakladka p { font-size: 2.4rem; }
 #dzwiek.obok { font-size: 1.5rem; padding: .8rem 1.6rem; }
 #dzwiek { position: fixed; right: 3rem; bottom: 3rem; background: var(--mosiadz); color: var(--atrament); font-size: 2rem; font-weight: 800; padding: 1.2rem 2.4rem; border-radius: 99rem; }
-@media (prefers-reduced-motion: reduce) { main.wejscie #tresc > *, .slupek i { animation: none; } .fale i { animation: none; transform: scaleY(var(--h)); } }
+@media (prefers-reduced-motion: reduce) { main.wejscie #tresc > *, main.wejscie .cyfra, .slupek i, .wypadlo > *, #atak div { animation: none; } .fale i { animation: none; transform: scaleY(var(--h)); } }
 </style>
 </head>
 <body>
@@ -180,6 +223,7 @@ main.wejscie #tresc > * { animation: wejscie .45s cubic-bezier(.2,.8,.3,1) both;
 <header id="gora"><div id="gora-tresc" style="display:contents"></div><div class="prawo"><span id="adres"></span><span id="sekundy" class="liczby"></span></div></header>
 <main id="srodek"><div id="tresc"></div></main>
 <footer id="dol"></footer>
+<div id="atak" hidden></div>
 <div id="nakladka" hidden></div>
 <canvas id="konfetti"></canvas>
 <button id="dzwiek" hidden>🔊 Kliknij, żeby włączyć dźwięk</button>
@@ -189,6 +233,7 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, z => `&#${z.charCodeAt(0)};`);
 const LITERY = "ABCD";
 const odmien = (n, a, b, c) => n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+const T = (solo, razem) => stan?.solo ? solo : razem;      // gra solo mówi „Ty”, drużynowa „Wy”
 const punkty = n => `${n} ${odmien(Math.abs(n), "punkt", "punkty", "punktów")}`;
 const zeZnakiem = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0";
 let stan = null, meta = 0, klucz = null, ostatnieHtml = {}, bledy = 0, pobrano = 0;
@@ -224,6 +269,13 @@ const DZWIEKI = {
   zapowiedz: () => [523, 659, 784, 1047].forEach((h, i) => ton(h, i * .1, .35)),
   wyniki: () => [659, 784, 988].forEach((h, i) => ton(h, i * .12, .35)),
   odwolanie: () => { ton(330, 0, .3, .14, "square"); ton(262, .2, .5, .14, "square"); },
+  kolo_wynik: () => [523, 659, 784, 1047, 1319].forEach((h, i) => ton(h, i * .08, .4)),
+  zadanie: () => [392, 392, 587].forEach((h, i) => ton(h, i * .14, .35, .14)),
+  po_zadaniu: () => (stan.zadanie.wynik === "zaliczone" ? [659, 784, 1047] : [392, 330]).forEach((h, i) => ton(h, i * .12, .35)),
+  atak: () => { ton(196, 0, .25, .14, "square"); ton(185, .15, .25, .14, "square"); ton(147, .3, .5, .14, "square"); },
+  odliczanie_start: () => [392, 392, 392, 784].forEach((h, i) => ton(h, i * .22, i === 3 ? .7 : .2, .15)),
+  pojedynek_typy: () => [262, 330, 392, 523].forEach((h, i) => ton(h, i * .13, .5, .1, "sawtooth")),
+  pojedynek_wynik: () => [523, 659, 784, 1047].forEach((h, i) => ton(h, i * .12, .45, .14)),
   koniec: () => [523, 523, 523, 698, 880, 784, 698, 880, 1047].forEach((h, i) => ton(h, i * .16, .5, .15)),
 };
 function pilnujMuzyki(s) {
@@ -246,12 +298,94 @@ const kropka = d => `<i class="kropka" style="--k:${d.kolor}"></i>`;
 
 const kafel = k => `<div class="kafel ${k.stan}"><span class="ikona">${k.ikona}</span><b>${esc(k.nazwa)}${k.byla ? "<small>już była</small>" : ""}</b></div>`;
 
+// ---------- koło fortuny ----------
+const BARWY = {utrudnienie: ["#c0402f", "#fff"], zadanie: ["#e0ad48", "#1b211d"], nagroda: ["#2c8a57", "#fff"]};
+const RODZAJE = {utrudnienie: "Utrudnienie na całą rundę", zadanie: "Wyzwanie", nagroda: "Nagroda"};
+const bezRuchu = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let kat = 0, katStart = 0, kluczKola = null, ostatniKlin = null;
+function kolo(s) {
+  const kliny = s.kolo.pola.map((p, i) => {
+    const [tlo, tekst] = BARWY[p.rodzaj], r = 196, a = Math.PI / 8;
+    const x = (r * Math.cos(a)).toFixed(1), y = (r * Math.sin(a)).toFixed(1);
+    return `<g transform="rotate(${i * 45})"><path d="M0 0L${x} -${y}A${r} ${r} 0 0 1 ${x} ${y}Z" fill="${tlo}" stroke="#0c261f" stroke-width="3"/>
+      <text x="170" y="0" font-size="30" text-anchor="middle" dominant-baseline="central">${p.ikona}</text>
+      <text x="147" y="0" font-size="16" text-anchor="end" dominant-baseline="central" fill="${tekst}">${esc(p.napis)}</text></g>`;
+  }).join("");
+  return `<div class="kolo"><svg viewBox="-205 -205 410 410"><circle r="203" fill="#e0ad48"/><g id="tarcza">${kliny}</g><circle r="30" fill="#f7efdc" stroke="#e0ad48" stroke-width="7"/></svg></div>`;
+}
+function krecKolem(zostalo) {      // kąt wynika z czasu serwera, więc odświeżenie strony niczego nie psuje
+  const t = $("tarcza");
+  if (!t) return;
+  const cel = -45 * stan.kolo.wynik;
+  if (kluczKola !== stan.klucz) { kluczKola = stan.klucz; katStart = kat; ostatniKlin = null; }
+  if (stan.faza === "kolo") kat = bezRuchu ? 0 : performance.now() / 1000 * 14 % 360;
+  else if (stan.faza === "kreci" && !bezRuchu) {
+    const p = Math.min(1, (1 - (zostalo ?? 0) / stan.dlugosc) / .9);
+    const droga = 360 * 6 + ((cel - katStart) % 360 + 360) % 360;
+    kat = katStart + droga * (1 - (1 - p) ** 3);
+    const klin = Math.floor((kat + 22.5) / 45);
+    if (ostatniKlin !== null && klin !== ostatniKlin) ton(1250, 0, .04, .07, "square");
+    ostatniKlin = klin;
+  } else kat = cel;
+  t.style.transform = `rotate(${kat}deg)`;
+}
+
+// Odliczanie i pojedynek: pytanie i odpowiedź mają ten sam układ, więc nic nie skacze przy szybkim tempie.
+function szybkie(s) {
+  const p = s.pytanie, po = p.poprawna_nr !== undefined;
+  const lewa = p.odliczanie ? `<div class="cyfra ${p.odliczanie > 9 ? "dwie" : ""}">${p.odliczanie}</div>`
+    : `<div class="stan-pojedynku">${s.pojedynek.druzyny.map(id => druzyna(s, id)).map(d => `<div style="--k:${d.kolor}"><b>${esc(d.nazwa)}</b><strong class="liczby">${s.pojedynek.wynik[d.id]}</strong></div>`).join("")}</div>`;
+  const opcje = p.opcje.map((o, i) => `<div class="opcja ${po ? i === p.poprawna_nr ? "dobra" : "slaba" : ""}"><i>${LITERY[i]}</i>${esc(o)}<span class="kto">${po ? s.druzyny.filter(d => p.wybory[d.id] === i).map(kropka).join("") : ""}</span></div>`).join("");
+  return `<div class="szybkie">${lewa}<div class="prawa"><div class="podkladka karta"><h2>${esc(p.tresc)}</h2>${p.odliczanie ? `<span class="wartosc">${punkty(p.pkt)}</span>` : ""}</div><div class="opcje">${opcje}</div></div></div>${s.pojedynek ? typyWidzow(s) : ""}`;
+}
+const typyWidzow = s => { const t = Object.entries(s.pojedynek.typy || {}); return t.length ? `<div class="typy">${t.map(([kto, na]) => `<span>${kropka(druzyna(s, kto))}${esc(druzyna(s, kto).nazwa)} → ${kropka(druzyna(s, na))}</span>`).join("")}</div>` : ""; };
+
 const EKRANY = {
+  odliczanie_start(s) {
+    return `<div class="zapowiedz"><div class="ikona">⏳</div><h1>Odliczanie!</h1><p>${s.ile_pytan} szybkich pytań, na każde 10 sekund.</p>
+      <p class="o-jokerze">Dobra odpowiedź to punkt, a w trzech ostatnich pytaniach dwa punkty.</p></div>`;
+  },
+  pojedynek_typy(s) {
+    const [a, b] = s.pojedynek.druzyny.map(id => druzyna(s, id)), karta = d => `<div style="--k:${d.kolor}"><b>${esc(d.nazwa)}</b><small>${punkty(d.punkty)}</small></div>`;
+    return `<div class="pojedynek"><h1>Pojedynek liderów</h1><div class="rywale">${karta(a)}<span>kontra</span>${karta(b)}</div>
+      <p>Trzy szybkie pytania, a przy remisie jeszcze najwyżej dwa. Zwycięzca zabiera rywalowi do ${s.pojedynek.stawka} punktów.</p>
+      ${s.pojedynek.z ? `<p>Reszta typuje zwycięzcę na telefonach. Trafny typ to ${punkty(s.pojedynek.za_typ)}. Typy: <b>${s.pojedynek.typow} z ${s.pojedynek.z}</b></p>` : ""}</div>`;
+  },
+  pojedynek_wynik(s) {
+    const p = s.pojedynek, wygral = p.zwyciezca && druzyna(s, p.zwyciezca), drugi = wygral && druzyna(s, p.druzyny.find(id => id !== p.zwyciezca));
+    const trafili = Object.entries(p.typy || {}).filter(([, na]) => na === p.zwyciezca).map(([kto]) => druzyna(s, kto));
+    const wynik = p.druzyny.map(id => p.wynik[id]).sort((a, b) => b - a).join(":");
+    return `<div class="pojedynek"><h1>${wygral ? `${esc(wygral.nazwa)} wygrywa ${wynik}!` : `Remis ${wynik}!`}</h1>
+      <p>${wygral ? p.ile ? `${kropka(wygral)} ${esc(wygral.nazwa)} +${p.ile}, ${kropka(drugi)} ${esc(drugi.nazwa)} −${p.ile}` : "Rywal nie miał już czego oddać." : "Punkty zostają tam, gdzie były."}</p>
+      ${trafili.length ? `<div class="typy">Trafny typ, +${p.za_typ}: ${trafili.map(d => `<span>${kropka(d)}${esc(d.nazwa)}</span>`).join("")}</div>` : ""}</div>`;
+  },
+  kolo(s) {
+    return `<div class="z-kolem">${kolo(s)}<div class="obok-kola"><p class="rodzaj">Koło fortuny</p><h1>${esc(druzyna(s, s.kreci).nazwa)}, ${T("kręcisz", "kręcicie")}!</h1>
+      <p>${T("Dotknij", "Dotknijcie")} przycisku na telefonie. Jeśli nikt tego nie zrobi, koło ruszy samo.</p></div></div>`;
+  },
+  kreci(s) {
+    return `<div class="z-kolem">${kolo(s)}<div class="obok-kola"><p class="rodzaj">Koło fortuny</p><h1>Co wypadnie?</h1></div></div>`;
+  },
+  kolo_wynik(s) {
+    const w = s.wypadlo;
+    return `<div class="z-kolem">${kolo(s)}<div class="obok-kola wypadlo"><div class="ikona">${w.ikona}</div><p class="rodzaj">${RODZAJE[w.rodzaj]}</p><h1>${esc(w.nazwa)}</h1><p>${esc(w.opis)}</p></div></div>`;
+  },
+  zadanie(s) {
+    const z = s.zadanie, d = druzyna(s, z.druzyna);
+    return `<div class="podkladka wyzwanie"><div class="kto">🎤 ${esc(z.imie)} ${kropka(d)}</div><h1>${esc(z.tekst)}</h1>
+      <p>Za zaliczone wyzwanie: ${punkty(z.pkt)}. Można odpuścić, nic za to nie grozi.</p><p>Reszta ocenia na telefonach. Oddane głosy: <b>${z.glosow} z ${z.z}</b></p></div>`;
+  },
+  po_zadaniu(s) {
+    const z = s.zadanie, d = druzyna(s, z.druzyna);
+    const [ikona, tytul, opis] = {zaliczone: ["👏", "Zaliczone!", `+${punkty(z.pkt)} dla: ${esc(d.nazwa)}`], niezaliczone: ["🙈", "Tym razem nie", "Liczą się dobre chęci, ale punktów nie ma."],
+      odpuszczone: ["🕊️", "Wyzwanie odpuszczone", "Nikt nic nie traci. Gramy dalej!"]}[z.wynik];
+    return `<div class="zapowiedz"><div class="ikona">${ikona}</div><h1>${tytul}</h1><p>${opis}</p></div>`;
+  },
   poczekalnia(s) {
-    const sklady = s.druzyny.map(d => `<div class="sklad" style="--k:${d.kolor}"><b>${esc(d.nazwa)}</b><span>${d.gracze.map(esc).join(", ")}</span></div>`).join("");
+    const sklady = s.druzyny.map(d => `<div class="sklad" style="--k:${d.kolor}"><b>${esc(d.nazwa)}</b>${s.solo ? "" : `<span>${d.gracze.map(esc).join(", ")}</span>`}</div>`).join("");
     const bez = s.bez_druzyny.length ? `<div class="sklad" style="--k:#f7efdc55"><b>Bez drużyny</b><span>${s.bez_druzyny.map(esc).join(", ")}</span></div>` : "";
     return `<div class="poczekalnia"><div><h1>Sylwestrowy <span>pubquiz</span></h1>
-      <p>Zeskanujcie kod telefonem, wpiszcie imię i wybierzcie drużynę. Wystarczy jeden telefon na drużynę.</p>
+      <p>${T("Zeskanujcie kod telefonem i wpiszcie imię. Każdy gra na siebie.", "Zeskanujcie kod telefonem, wpiszcie imię i wybierzcie drużynę. Wystarczy jeden telefon na drużynę.")}</p>
       <p style="opacity:.8">${s.pilot ? `Pilot do gry ma ${esc(s.pilot)}.` : "Pierwsza osoba, która dołączy, dostanie pilota do gry."}</p></div>
       <div class="podkladka qr"><img src="/qr.svg" alt="Kod QR"><b>${esc(s.adres)}</b><small>to samo Wi-Fi co laptop</small></div></div>
       <div class="sklady">${sklady}${bez}</div>`;
@@ -259,18 +393,19 @@ const EKRANY = {
   wybor(s) {
     const d = druzyna(s, s.wybiera);
     const ile = s.plansza.length;
-    return `<h1 class="naglowek-planszy">${kropka(d)}<span>${esc(d.nazwa)}: wybierzcie kategorię</span></h1>
-      <div class="plansza ${ile < 7 ? "malo" : ile < 17 ? "srednio" : ""}">${s.plansza.map(kafel).join("")}</div>`;
+    return `<h1 class="naglowek-planszy">${kropka(d)}<span>${esc(d.nazwa)}: ${T("wybierz", "wybierzcie")} kategorię</span></h1>
+      <div class="plansza ${ile < 7 ? "malo" : ile < 17 ? "srednio" : ile < 21 ? "piec" : ""}">${s.plansza.map(kafel).join("")}</div>`;
   },
   zapowiedz(s) {
     const grajacy = s.druzyny.filter(d => d.gra_jokera).map(d => esc(d.nazwa));
     return `<div class="zapowiedz"><div class="ikona">${s.kategoria.ikona}</div><h1>${esc(s.kategoria.nazwa)}</h1><p>${esc(s.kategoria.opis)}</p>
-      <p class="o-jokerze">${grajacy.length ? `Jokera gra: ${grajacy.join(", ")}` : "Joker podwaja punkty za całą rundę. Zgłoście go teraz na telefonie."}</p></div>`;
+      <p class="o-jokerze">${grajacy.length ? `Jokera gra: ${grajacy.join(", ")}` : "Joker podwaja punkty za całą rundę. Zgłoście go teraz na telefonie."}</p>${s.utrudnienie ? `<p class="o-jokerze" style="color:inherit;margin-top:1.6rem"><span class="utrudnienie" style="font-size:inherit">${s.utrudnienie.ikona} ${esc(s.utrudnienie.nazwa)}</span> ${esc(s.utrudnienie.opis)}</p>` : ""}</div>`;
   },
   pytanie(s) {
     const p = s.pytanie;
     if (!p) return "";
-    const wartosc = (p.tryb === "final" ? "Gracie o swoją stawkę" : p.tryb === "dogrywka" ? "Dogrywka: wygrywa najbliższa odpowiedź"
+    if (["odliczanie", "pojedynek"].includes(s.tryb)) return szybkie(s);
+    const wartosc = (p.tryb === "final" ? "Gracie o swoją stawkę" : p.tryb === "dogrywka" ? "Dogrywka: wygrywa najbliższa odpowiedź, a z równych szybsza"
       : p.typ === "wskazowki" ? `Teraz za ${punkty(p.pkt)}` : p.typ === "audio" ? "Punkt za tytuł, punkt za wykonawcę"
       : p.typ === "liczba" ? `${punkty(p.pkt)} dla najbliższej odpowiedzi` : punkty(p.pkt)) + (p.autor ? `, pytanie od: ${esc(p.autor)}` : "");
     const dluga = p.tresc.length > 130 ? "dluga" : "";
@@ -296,13 +431,16 @@ const EKRANY = {
     return `<div class="pytanie"><div class="podkladka karta ${dluga} ${pod ? "ciasna" : ""}">${srodek}<span class="wartosc">${wartosc}</span></div>${pod}</div>`;
   },
   odpowiedz(s) {
+    if (["odliczanie", "pojedynek"].includes(s.tryb)) return szybkie(s);
     const p = s.pytanie, dobra = p.poprawna.length > 42 ? "dluga" : "";
     const glowne = p.rozwiazanie ? `<div class="rozwiazanie">${p.rozwiazanie.map(r => `<div>${r.ile ? `<span>${esc(r.ile)}</span>` : ""}${esc(r.co)}</div>`).join("")}</div>`
       : p.wybory ? `<div class="glosy">${p.opcje.map((o, i) => `<div class="glos ${i === p.poprawna_nr ? "dobry" : ""}"><b>${LITERY[i]}</b><span>${esc(o)}</span><span>${s.druzyny.filter(d => p.wybory[d.id] === i).map(kropka).join("")}</span></div>`).join("")}</div>`
       : `<h1>${esc(p.poprawna)}</h1>`;
     const wiersze = lista(s).filter(d => s.odpowiedzi[d.id]).map(d => {
       const o = s.odpowiedzi[d.id], dop = o.odwolanie === "uznane" ? " (uznane)" : o.odwolanie === "odrzucone" ? " (odrzucone)" : "";
-      return `<div class="wp ${o.pkt > 0 ? "dobra" : o.pkt < 0 ? "strata" : ""}" style="--k:${d.kolor}"><b>${d.gra_jokera ? "×2 · " : ""}${esc(d.nazwa)}</b><span>${o.tekst === null ? "brak odpowiedzi" : o.trafione !== undefined ? `na miejscu: ${o.trafione} z 4` : esc(o.tekst) + dop}</span><strong>${zeZnakiem(o.pkt)}</strong></div>`;
+      const pkt = o.pkt + (o.z_kieszeni || 0);
+      const kieszen = (o.skradzione ? `🧤 ${zeZnakiem(o.skradzione)} dla: ${esc(druzyna(s, o.zlodziej).nazwa)} · ` : "") + (o.z_kieszeni ? `🧤 ${zeZnakiem(o.z_kieszeni)} · ` : "");
+      return `<div class="wp ${pkt > 0 ? "dobra" : pkt < 0 ? "strata" : ""}" style="--k:${d.kolor}"><b>${o.pierwsza ? "⚡ " : ""}${d.mnoznik > 1 ? `×${d.mnoznik} · ` : ""}${esc(d.nazwa)}</b><span>${kieszen}${o.tekst === null ? "brak odpowiedzi" : o.trafione !== undefined ? `na miejscu: ${o.trafione} z 4` : esc(o.tekst) + dop}</span><strong>${zeZnakiem(pkt)}</strong></div>`;
     });
     return `<div class="odpowiedz"><div class="podkladka karta ${dobra} ${p.zdjecie ? "zdjeciem" : ""}">${p.zdjecie ? `<img class="miniatura" src="/zdjecie/${p.zdjecie}" alt=""><div class="opis">` : ""}<small>${esc(p.emoji ? p.emoji : p.tresc)}</small>${glowne}<p>${esc(p.ciekawostka)}</p>${p.zdjecie ? `<small class="fot">fot. ${esc(p.fot)}</small></div>` : ""}</div>
       <div class="wyniki-pytania ${[2, 3, 5, 6].includes(wiersze.length) ? "troje" : ""}">${wiersze.join("")}</div></div>`;
@@ -310,13 +448,14 @@ const EKRANY = {
   odwolanie(s) {
     const d = druzyna(s, s.odwolanie.druzyna);
     return `<div class="podkladka odwolanie"><h1>${esc(d.nazwa)} składa odwołanie</h1>
-      <div class="porownanie"><div><small>Ich odpowiedź</small>${esc(s.odwolanie.tekst)}</div><div><small>Poprawna odpowiedź</small>${esc(s.pytanie.poprawna)}</div></div>
+      <div class="porownanie"><div><small>${T("Odpowiedź", "Ich odpowiedź")}</small>${esc(s.odwolanie.tekst)}</div><div><small>Poprawna odpowiedź</small>${esc(s.pytanie.poprawna)}</div></div>
       <p>Pozostali głosują na telefonach. Oddane głosy: <b>${s.odwolanie.glosow} z ${s.odwolanie.z}</b></p></div>`;
   },
   wyniki(s) {
     const r = lista(s), maks = Math.max(1, r[0]?.punkty || 0);
-    return `<div class="tabela"><h1>Po ${s.runda}. rundzie z ${s.liczba_rund}</h1>${r.map((d, i) => `<div class="wiersz" style="--k:${d.kolor};--w:${100 * Math.max(0, d.punkty) / maks}%">
-      <span class="nr">${i && r[i - 1].punkty === d.punkty ? "" : i + 1}</span><span class="nazwa">${esc(d.nazwa)}</span><span class="slupek"><i></i></span><span class="plus">${d.w_rundzie ? "+" + d.w_rundzie : ""}</span><span class="suma liczby">${d.punkty}</span></div>`).join("")}</div>
+    return `<div class="tabela"><h1>${s.tryb === "odliczanie" ? "Po odliczaniu" : `Po ${s.runda}. rundzie z ${s.liczba_rund}`}</h1>${r.map((d, i) => `<div class="wiersz" style="--k:${d.kolor};--w:${100 * Math.max(0, d.punkty) / maks}%">
+      <span class="nr">${i && r[i - 1].punkty === d.punkty ? "" : i + 1}</span><span class="nazwa">${esc(d.nazwa)}</span><span class="slupek"><i></i></span><span class="plus" ${d.w_rundzie < 0 ? 'style="color:#ff8d72"' : ""}>${d.w_rundzie ? zeZnakiem(d.w_rundzie) : ""}</span><span class="suma liczby">${d.punkty}</span></div>`).join("")}</div>
+      ${s.lup ? `<div class="lup">🏴‍☠️ Łup: ${kropka(druzyna(s, s.lup.kto))}${esc(druzyna(s, s.lup.kto).nazwa)} +${s.lup.ile}, ${kropka(druzyna(s, s.lup.komu))}${esc(druzyna(s, s.lup.komu).nazwa)} −${s.lup.ile}</div>` : s.utrudnienie?.id === "lup" ? `<div class="lup">🏴‍☠️ Łup przepadł: nikt sam nie wygrał rundy albo nie było komu go zabrać</div>` : ""}
       ${s.do_polnocy !== undefined ? `<div class="polnoc">Do północy zostało<b id="polnoc" class="liczby"></b></div>` : ""}`;
   },
   final_zaklad(s) {
@@ -326,7 +465,7 @@ const EKRANY = {
   koniec(s) {
     const r = lista(s), wygrani = s.zwyciezcy.map(id => esc(druzyna(s, id).nazwa));
     const miejsca = [1, 0, 2].filter(i => r[i]).map(i => { const m = r.findIndex(d => d.punkty === r[i].punkty);
-      return `<div class="stopien" style="--k:${r[i].kolor};--h:${[23, 16, 11][m]}rem"><b>${esc(r[i].nazwa)}</b><span>${r[i].gracze.map(esc).join(", ")}</span><div class="liczby">${r[i].punkty}</div></div>`; }).join("");
+      return `<div class="stopien" style="--k:${r[i].kolor};--h:${[23, 16, 11][m]}rem"><b>${esc(r[i].nazwa)}</b>${s.solo ? "" : `<span>${r[i].gracze.map(esc).join(", ")}</span>`}<div class="liczby">${r[i].punkty}</div></div>`; }).join("");
     return `<h1 style="font-size:6.4rem;text-align:center">${wygrani.length > 1 ? "Remis! " + wygrani.join(" i ") : wygrani[0] + " wygrywa!"}</h1><div class="podium">${miejsca}</div>
       <div class="reszta">${r.slice(3).map(d => `${r.findIndex(x => x.punkty === d.punkty) + 1}. ${esc(d.nazwa)} (${d.punkty})`).join(" · ")}</div>`;
   },
@@ -334,36 +473,48 @@ const EKRANY = {
 
 function gora(s) {
   if (s.faza === "poczekalnia" || s.faza === "koniec") return "";
-  const tytul = s.tryb === "final" ? "Finał" : s.tryb === "dogrywka" ? "Dogrywka" : `Runda ${s.runda} z ${s.liczba_rund}`;
+  const tytul = s.tryb === "final" ? "Finał" : s.tryb === "dogrywka" ? "Dogrywka" : s.tryb === "odliczanie" ? "Odliczanie" : s.tryb === "pojedynek" ? "Pojedynek liderów" : `Runda ${s.runda} z ${s.liczba_rund}`;
   const kat = s.kategoria && s.faza !== "zapowiedz" ? `<span>${s.kategoria.ikona} ${esc(s.kategoria.nazwa)}</span>` : "";
   const pip = s.pytanie && s.tryb === "runda" ? `<span class="pipki">${Array.from({length: s.pytanie.ile}, (_, i) => `<i class="${i + 1 < s.pytanie.nr ? "byl" : i + 1 === s.pytanie.nr ? "jest" : ""}"></i>`).join("")}</span>` : "";
-  return `<span class="szyld">${tytul}</span>${kat}${pip}`;
+  const utr = s.utrudnienie && !["kolo_wynik", "zapowiedz"].includes(s.faza) ? `<span class="utrudnienie">${s.utrudnienie.ikona} ${esc(s.utrudnienie.nazwa)}</span>` : "";
+  return `<span class="szyld">${tytul}</span>${kat}${pip}${utr}`;
 }
 function dol(s) {
-  if (["poczekalnia", "koniec", "wyniki", "odpowiedz"].includes(s.faza)) return "";
-  const czeka = ["pytanie", "final_zaklad"].includes(s.faza);
-  return lista(s).map(d => `<div class="druzyna ${czeka && d.gotowa ? "gotowa" : ""}">${kropka(d)}<span>${esc(d.nazwa)}</span><span class="pkt liczby">${d.punkty}</span>${d.gra_jokera ? `<span class="znak-jokera">×2</span>` : ""}</div>`).join("");
+  if (["poczekalnia", "koniec", "wyniki"].includes(s.faza) || s.faza === "odpowiedz" && !["odliczanie", "pojedynek"].includes(s.tryb)) return "";
+  const czeka = ["pytanie", "final_zaklad", "pojedynek_typy"].includes(s.faza);
+  return lista(s).map(d => `<div class="druzyna ${czeka && d.gotowa ? "gotowa" : ""} ${d.nazwa.length < 8 ? "krotka" : ""}" style="flex-shrink:${Math.max(1, (d.nazwa.length - 5) ** 2)}">${kropka(d)}<span>${esc(d.nazwa)}</span><span class="pkt liczby">${d.punkty}</span>${d.mnoznik > 1 ? `<span class="znak-jokera">×${d.mnoznik}</span>` : ""}${(s.ataki || []).filter(a => a.cel === d.id).map(a => `<span class="atak-na">${a.ikona}</span>`).join("")}</div>`).join("");
 }
 function wstaw(id, html) {
   if (ostatnieHtml[id] === html) return;
   ostatnieHtml[id] = html;
   $(id).innerHTML = html;
 }
+function dopasujDol() {       // przy siedmiu osobach z kartami i mnożnikami pasek najpierw lekko się zmniejsza, a dopiero potem skraca długie imiona
+  const imiona = [...document.querySelectorAll("#dol .druzyna span:first-of-type")];
+  for (const skala of [1, .92, .85, .78]) {
+    $("dol").style.setProperty("--pasek", skala);
+    if (!imiona.some(e => e.scrollWidth > e.clientWidth)) break;
+  }
+}
 function rysuj(s) {
   const nowy = klucz !== s.klucz;
   if (nowy) {
-    if (klucz !== null && !(s.audio && s.faza === "pytanie")) DZWIEKI[s.faza]?.();
+    if (klucz !== null && !(s.audio && s.faza === "pytanie")) DZWIEKI[s.faza === "pytanie" && s.ataki ? "atak" : s.faza]?.();
     klucz = s.klucz; ostatniaSekunda = null;
-    $("srodek").classList.remove("wejscie"); void $("srodek").offsetWidth; $("srodek").classList.add("wejscie");
+    $("srodek").classList.remove("wejscie"); void $("srodek").offsetWidth;
+    if (!["kreci", "kolo_wynik"].includes(s.faza) && !(s.faza === "odpowiedz" && ["odliczanie", "pojedynek"].includes(s.tryb))) $("srodek").classList.add("wejscie");      // koło nie może mrugnąć w trakcie kręcenia
     setTimeout(() => $("srodek").classList.remove("wejscie"), 700);
     s.faza === "koniec" ? startKonfetti() : (konfetti = []);
   }
   wstaw("gora-tresc", gora(s));
   wstaw("dol", dol(s));
   if (EKRANY[s.faza]) wstaw("tresc", EKRANY[s.faza](s));
+  $("atak").classList.toggle("sporo", s.ataki?.length > 2); $("atak").classList.toggle("tlum", s.ataki?.length > 4);
+  wstaw("atak", s.faza === "pytanie" && s.ataki ? s.ataki.map(a => `<div>${kropka(druzyna(s, a.kto))}${esc(druzyna(s, a.kto).nazwa)} <span>${a.ikona} ${esc(a.nazwa)} →</span> ${kropka(druzyna(s, a.cel))}${esc(druzyna(s, a.cel).nazwa)}</div>`).join("") : "");
   $("adres").textContent = s.faza === "koniec" ? "" : s.adres;
   document.body.classList.toggle("poczekalnia-tlo", s.faza === "poczekalnia" || s.faza === "koniec");
   $("dol").classList.toggle("duzo", s.druzyny.length > 4);
+  dopasujDol();
   $("nakladka").hidden = !s.pauza;
   if (s.pauza) wstaw("nakladka", `<h1>${esc(s.pauza)}</h1><p>${s.pilot ? `Grę wznawia ${esc(s.pilot)} na telefonie albo spacja na laptopie` : "Spacja na laptopie wznawia grę"}</p>`);
   dopasuj();
@@ -382,7 +533,7 @@ function zegar() {
   pasek.hidden = zostalo === null;
   if (zostalo !== null) {
     pasek.firstChild.style.transform = `scaleX(${Math.min(1, zostalo / stan.dlugosc)})`;
-    const sek = Math.ceil(zostalo), wazne = ["pytanie", "wybor", "final_zaklad", "odwolanie"].includes(stan.faza);
+    const sek = Math.ceil(zostalo), wazne = ["pytanie", "wybor", "final_zaklad", "odwolanie", "kolo", "zadanie", "pojedynek_typy"].includes(stan.faza);
     pasek.classList.toggle("malo", wazne && sek <= 5);
     $("sekundy").textContent = wazne ? sek : "";
     if (sek !== ostatniaSekunda && stan.faza === "pytanie" && !stan.pauza) {
@@ -390,6 +541,8 @@ function zegar() {
       ostatniaSekunda = sek;
     }
   } else $("sekundy").textContent = "";
+  krecKolem(zostalo);
+  $("atak").hidden = !(stan.faza === "pytanie" && stan.ataki && !stan.pauza && stan.dlugosc - zostalo < 4.5);      // baner znika sam
   const z = $("zoom"), e = stan.pytanie?.efekt;      // zbliżenie powoli się oddala
   if (z && e && zostalo !== null) z.style.transform = `scale(${1.25 + (e.skala - 1.25) * Math.min(1, zostalo / stan.dlugosc) ** 1.5})`;
   const p = $("polnoc");
@@ -402,7 +555,7 @@ function zegar() {
 // ---------- konfetti ----------
 let konfetti = [];
 function startKonfetti() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (bezRuchu) return;
   const c = $("konfetti"); c.width = innerWidth; c.height = innerHeight;
   const kolory = [...stan.druzyny.map(d => d.kolor), "#e0ad48", "#f7efdc"];
   konfetti = Array.from({length: 220}, () => ({x: Math.random() * c.width, y: -Math.random() * c.height, r: 5 + Math.random() * 9,

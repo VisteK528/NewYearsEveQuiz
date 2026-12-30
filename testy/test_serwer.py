@@ -1,4 +1,6 @@
 """Dźwięk ma grać tylko w jednym oknie TV, a gra działać tylko raz."""
+import contextlib
+import io
 import pathlib
 import sys
 import tempfile
@@ -47,6 +49,14 @@ class TestSerwera(unittest.TestCase):
         self.assertIn("audio", self.gra.widok_tv("100-a", True))
         self.gra.widok_tv("200-b", True)
         self.assertNotIn("audio", self.gra.widok_tv("100-a", True))
+
+    def test_zadania(self):
+        self.assertGreater(len(self.gra.silnik.zadania), 20)
+        plik = pathlib.Path(self.katalog.name) / "zadania.json"
+        for tresc, wynik in (('["A", " A ", "", "B"]', ["A", "B"]), ('["A",]', []), ('{"a": 1}', []), ("[1]", []), ("[]", [])):
+            plik.write_text(tresc, "utf-8")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(serwer.wczytaj_zadania(plik), wynik)
 
     def test_drugi_serwer_nie_rusza(self):
         blokada = serwer.zajmij_stan(self.opcje)

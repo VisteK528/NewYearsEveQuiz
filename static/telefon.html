@@ -29,6 +29,7 @@ input::placeholder { color: #8b8a78; font-weight: 500; }
 .opcja { display: flex; align-items: center; gap: .9rem; width: 100%; text-align: left; background: var(--krem); color: var(--atrament); border-radius: .9rem; padding: .8rem 1rem; min-height: 3.9rem; font-weight: 700; font-size: 1.12rem; line-height: 1.25; }
 .opcja i { font: 400 1.4rem var(--szyld); color: #a4771b; min-width: 1.5rem; }
 .opcja.wybrana { background: var(--mosiadz); box-shadow: 0 0 0 3px #fff; } .opcja.wybrana i { color: var(--atrament); }
+.opcja .kropka { min-width: 0; }
 .opcja small { display: block; font-weight: 500; color: var(--atrament-2); font-size: .92rem; }
 .opcja .ikona { font-size: 1.7rem; line-height: 1; }
 #druzynowa { background: #0000003d; border-radius: .9rem; padding: .8rem 1rem; } #druzynowa b { overflow-wrap: anywhere; }
@@ -38,6 +39,13 @@ input::placeholder { color: #8b8a78; font-weight: 500; }
 .wiersz button { padding: .45rem .8rem; background: #ffffff1c; border-radius: .6rem; font-weight: 700; font-size: .95rem; min-height: 2.5rem; }
 .grupa { font-weight: 800; color: var(--mosiadz); margin-top: .4rem; }
 input[type=range] { width: 100%; height: 2.6rem; accent-color: var(--mosiadz); }
+.krec { width: 14rem; height: 14rem; border-radius: 50%; background: var(--mosiadz); color: var(--atrament); font: 400 2.1rem/1.1 var(--szyld); box-shadow: 0 0 0 .6rem var(--krem), 0 .8rem 2rem #0008; animation: puls 1s ease-in-out infinite alternate; }
+@keyframes puls { to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .krec { animation: none; } }
+.krec:active { transform: scale(.94); }
+#sabotaz { border: 2px solid #c0402f; } #sabotaz .opcja { min-height: 3.2rem; padding: .6rem .9rem; font-size: 1.05rem; }
+.regula { background: var(--zle); color: #fff; border-radius: .9rem; padding: .6rem 1rem; font-weight: 700; }
+.zamet .opcja ~ *:not(.opcja) { order: 99; } .zamet input[type=text] { -webkit-text-security: disc; }
 #pilot { position: sticky; bottom: 0; background: var(--butelka-ciemna); padding: .6rem .8rem calc(.6rem + env(safe-area-inset-bottom)); }
 #pilot .obok { max-width: 34rem; margin: 0 auto; } #pilot button { min-height: 2.9rem; border-radius: .7rem; background: #ffffff1c; font-weight: 700; font-size: .98rem; }
 #pilot button.pewne { background: var(--zle); }
@@ -77,6 +85,7 @@ async function wyslij(dane, cicho = false) {
   } catch { if (!cicho) info("Brak połączenia, spróbuj jeszcze raz"); return null; }
 }
 function wstaw(id, tresc) { if (html[id] !== tresc) { html[id] = tresc; $(id).innerHTML = tresc; } }
+const T = (solo, razem) => stan?.solo ? solo : razem;      // gra solo mówi „Ty”, drużynowa „Wy”
 const moja = s => s.druzyny.find(d => d.id === s.ja?.druzyna);
 const kropka = d => `<i class="kropka" style="--k:${d.kolor}"></i>`;
 
@@ -85,8 +94,11 @@ function ktoryEkran(s) {
   if (!s.ja) return "dolacz";
   if (!s.ja.druzyna) return "druzyny:" + JSON.stringify(s.druzyny.map(d => [d.id, d.gracze]));
   if (s.pauza) return "pauza:" + s.pauza;
-  if (s.faza === "poczekalnia") return "poczekalnia:" + JSON.stringify([s.druzyny, s.bez_druzyny, s.gracze, s.ja.pilot, s.liczba_rund, s.otwarte, s.czeka_muzyka]);
+  if (s.faza === "poczekalnia") return "poczekalnia:" + JSON.stringify([s.druzyny, s.bez_druzyny, s.gracze, s.ja.pilot, s.liczba_rund, s.otwarte, s.atrakcje, s.solo, s.czeka_muzyka]);
   if (s.faza === "zapowiedz") return `zapowiedz:${s.klucz}:${moja(s).gra_jokera}`;
+  if (s.faza === "pojedynek_typy") return `pojedynek_typy:${s.klucz}:${s.moj_typ}`;
+  if (s.faza === "zadanie") return `zadanie:${s.klucz}:${s.moj_glos}`;
+  if (s.faza === "pytanie" && s.mroz > 0) return `mroz:${s.klucz}`;
   if (s.faza === "odpowiedz") return `odpowiedz:${s.klucz}:${s.moge_sie_odwolac}`;
   if (s.faza === "odwolanie") return `odwolanie:${s.klucz}:${s.moj_glos}:${s.moge_sie_odwolac}`;
   return `${s.faza}:${s.klucz}`;
@@ -94,66 +106,97 @@ function ktoryEkran(s) {
 const EKRANY = {
   dolacz: () => `<div class="srodek" style="width:100%"><h1>Sylwestrowy pubquiz</h1>
     <form data-form="dolacz" style="display:grid;gap:1rem;width:100%;text-align:left"><label>Twoje imię<input type="text" name="imie" maxlength="18" autocomplete="off" value="${esc(pamiec.get("pubquiz-imie") || "")}" required></label><button class="guzik">Dołącz</button></form></div>`,
-  druzyny: s => `<h1>Wybierz drużynę</h1>${s.druzyny.map(d => `<button class="opcja" data-druzyna="${d.id}">${kropka(d)}<span>${esc(d.nazwa)}<small>${d.gracze.map(esc).join(", ")}</small></span></button>`).join("")}
+  druzyny: s => s.solo ? `<h1>Gra już trwa</h1><p>Zmieniasz telefon? Dotknij swojego imienia, a wrócą Twoje punkty i karty.</p>${s.druzyny.map(d => `<button class="opcja" data-druzyna="${d.id}">${kropka(d)}<span>${esc(d.nazwa)}<small>${punkty(d.punkty)}</small></span></button>`).join("")}
+    <form data-form="nowa"><button class="guzik drugi">Dopiero dołączam, gram od zera</button></form>` : `<h1>Wybierz drużynę</h1>${s.druzyny.map(d => `<button class="opcja" data-druzyna="${d.id}">${kropka(d)}<span>${esc(d.nazwa)}<small>${d.gracze.map(esc).join(", ")}</small></span></button>`).join("")}
     <form data-form="nowa" class="ramka"><label>${s.druzyny.length ? "Albo załóż nową" : "Załóż pierwszą drużynę"}<input type="text" name="nazwa" maxlength="24" autocomplete="off" placeholder="Zostaw puste, a coś wymyślę"></label><button class="guzik">Załóż drużynę</button></form>
     ${s.faza === "poczekalnia" ? `<p class="mniej">Możesz też poczekać, aż osoba z pilotem wylosuje składy.</p>` : ""}`,
   poczekalnia: s => {
     const d = moja(s), p = s.ja.pilot;
-    let w = `<div class="srodek"><p class="mniej">Grasz w drużynie</p><h1>${esc(d.nazwa)}</h1><p>${d.gracze.map(esc).join(", ")}</p></div><button class="guzik drugi" data-zmien>Zmień drużynę</button>`;
+    let w = s.solo ? `<div class="srodek"><p class="mniej">Grasz jako</p><h1>${esc(d.nazwa)}</h1><p class="mniej">Każdy gra na siebie i na swoim telefonie.</p></div>` : `<div class="srodek"><p class="mniej">Grasz w drużynie</p><h1>${esc(d.nazwa)}</h1><p>${d.gracze.map(esc).join(", ")}</p></div><button class="guzik drugi" data-zmien>Zmień drużynę</button>`;
     if (!p) return w + `<p class="mniej" style="text-align:center">Grę zacznie ${esc(s.pilot || "osoba z pilotem")}.</p>`;
-    return w + `<div class="ramka"><h2>Masz pilota</h2><p>Liczba rund</p><div class="obok">${[4, 6, 8].map(n => `<button class="guzik ${n === s.liczba_rund ? "" : "drugi"}" data-rundy="${n}">${n}</button>`).join("")}</div>
+    return w + `<div class="ramka"><h2>Masz pilota</h2>
+      <p>Kto z kim</p><div class="obok"><button class="guzik ${s.solo ? "" : "drugi"}" data-solo="true" aria-pressed="${s.solo}">Każdy sam</button><button class="guzik ${s.solo ? "drugi" : ""}" data-solo="false" aria-pressed="${!s.solo}">Drużyny</button></div>
+      <p>Liczba rund</p><div class="obok">${[4, 6, 7, 8].map(n => `<button class="guzik ${n === s.liczba_rund ? "" : "drugi"}" data-rundy="${n}">${n}</button>`).join("")}</div>
       <p>Pytania otwarte</p><div class="obok"><button class="guzik ${s.otwarte ? "" : "drugi"}" data-otwarte="true" aria-pressed="${s.otwarte}">Włączone</button><button class="guzik ${s.otwarte ? "drugi" : ""}" data-otwarte="false" aria-pressed="${!s.otwarte}">Wyłączone</button></div>
       <p class="mniej">${s.otwarte ? "Część odpowiedzi trzeba wpisać na telefonie." : "Nic nie trzeba pisać: zamiast tego są odpowiedzi do wyboru."}</p>
-      <p>Losuj składy</p><div class="obok"><button class="guzik drugi" data-losuj="2">2</button><button class="guzik drugi" data-losuj="3">3</button><button class="guzik drugi" data-losuj="4">4</button><button class="guzik drugi" data-losuj="0">solo</button></div></div>
+      <p>Koło, sabotaż i wielka końcówka</p><div class="obok"><button class="guzik ${s.atrakcje ? "" : "drugi"}" data-atrakcje="true" aria-pressed="${s.atrakcje}">Włączone</button><button class="guzik ${s.atrakcje ? "drugi" : ""}" data-atrakcje="false" aria-pressed="${!s.atrakcje}">Wyłączone</button></div>
+      <p class="mniej">${s.atrakcje ? "Co drugą rundę kręci się koło, rywalom można przeszkadzać kartami, a przed finałem są odliczanie i pojedynek liderów." : "Zwykły quiz, bez niespodzianek."}</p>
+      ${s.solo ? "" : `<p>Losuj składy, liczba drużyn</p><div class="obok"><button class="guzik drugi" data-losuj="2">2</button><button class="guzik drugi" data-losuj="3">3</button><button class="guzik drugi" data-losuj="4">4</button></div>`}</div>
       <div class="ramka"><h2>Gracze</h2>${s.gracze.map(g => `<div class="wiersz"><span>${esc(g.imie)}${g.aktywny ? "" : " (offline)"}</span>${g.id === s.ja.id ? "<span></span>" : `<span><button data-przekaz="${g.id}">Daj pilota</button> <button data-usun="${g.id}">Usuń</button></span>`}</div>`).join("")}</div>
-      ${s.czeka_muzyka ? `<p class="mniej">Muzyka jeszcze się nie wczytała. Jeśli zaczniecie teraz, kategorii z piosenkami nie będzie w losowaniu.</p>` : ""}
+      ${s.czeka_muzyka ? `<p class="mniej">Muzyka jeszcze się nie wczytała. Po starcie w tej chwili kategorii z piosenkami nie będzie w losowaniu.</p>` : ""}
       <button class="guzik" data-akcja="start">Zaczynamy</button>`;
   },
   pauza: s => `<div class="srodek"><h1>${esc(s.pauza)}</h1><p class="mniej">${s.ja.pilot ? "Wznów grę przyciskiem na dole." : `Grę wznowi ${esc(s.pilot)}.`}</p></div>`,
   wybor: s => {
     if (s.wybiera !== s.ja.druzyna) { const d = s.druzyny.find(x => x.id === s.wybiera); return `<div class="srodek"><p class="mniej">Kategorię wybiera</p><h1>${esc(d?.nazwa)}</h1></div>`; }
     const grupy = {}; s.plansza.filter(k => k.stan === "wolna").forEach(k => (grupy[k.grupa] ??= []).push(k));
-    return `<h1>Wybierzcie kategorię</h1>${Object.entries(grupy).map(([g, lista]) => `<div class="grupa">${esc(g)}</div>${lista.map(k => `<button class="opcja" data-kategoria="${k.id}"><span class="ikona">${k.ikona}</span>${esc(k.nazwa)}${k.byla ? " (już była)" : ""}</button>`).join("")}`).join("")}`;
+    return `<h1>${T("Wybierz", "Wybierzcie")} kategorię</h1>${Object.entries(grupy).map(([g, lista]) => `<div class="grupa">${esc(g)}</div>${lista.map(k => `<button class="opcja" data-kategoria="${k.id}"><span class="ikona">${k.ikona}</span>${esc(k.nazwa)}${k.byla ? " (już była)" : ""}</button>`).join("")}`).join("")}`;
   },
+  kolo: s => s.kreci === s.ja.druzyna ? `<div class="srodek" style="gap:2rem"><h1>${T("Kręcisz", "Kręcicie")} kołem!</h1><button class="krec" data-akcja="krec">Zakręć!</button>${T("", `<p class="mniej">Wystarczy, że dotknie jedna osoba.</p>`)}</div>`
+    : `<div class="srodek"><p class="mniej">Kołem kręci</p><h1>${esc(druzyna(s, s.kreci)?.nazwa)}</h1></div>`,
+  kreci: () => `<div class="srodek"><div class="emoji">👀</div><h1>${T("Patrz", "Patrzcie")} na telewizor</h1></div>`,
+  kolo_wynik: s => `<div class="srodek"><div style="font-size:4rem;line-height:1.1">${s.wypadlo.ikona}</div><h1>${esc(s.wypadlo.nazwa)}</h1><p>${esc(s.wypadlo.opis)}</p>
+    ${s.nowa_karta ? `<div class="ramka"><p class="mniej">${T("Twoja", "Wasza")} nowa karta</p><h2>${s.nowa_karta.ikona} ${esc(s.nowa_karta.nazwa)}</h2><p>${esc(s.nowa_karta.opis)}</p></div>` : ""}</div>`,
+  zadanie: s => { const z = s.zadanie;
+    if (s.wykonuje) return `<div class="srodek"><p class="mniej">Wyzwanie dla Ciebie</p><h1>${esc(z.tekst)}</h1><p class="mniej">Reszta oceni na telefonach. Zaliczone daje ${T("Ci", "Wam")} ${punkty(z.pkt)}.</p></div><button class="guzik drugi" data-akcja="odpusc">Odpuszczam (${T("nic nie tracę", "nic nie tracimy")})</button>`;
+    return `<div class="srodek"><p class="mniej">Wyzwanie dla: ${esc(z.imie)}</p><h2>${esc(z.tekst)}</h2></div>
+      <div class="obok"><button class="guzik tak" data-glos="true" ${s.moj_glos === true ? "disabled" : ""}>Zaliczone</button><button class="guzik nie" data-glos="false" ${s.moj_glos === false ? "disabled" : ""}>Nie tym razem</button></div>
+      <p class="mniej" style="text-align:center">${s.moj_glos === null ? "Zagłosuj, gdy będzie po wszystkim." : "Głos oddany."}</p>`; },
+  po_zadaniu: s => `<div class="srodek"><h1>${{zaliczone: "Zaliczone!", niezaliczone: "Tym razem nie", odpuszczone: "Wyzwanie odpuszczone"}[s.zadanie.wynik]}</h1>${s.zadanie.wynik === "zaliczone" ? `<p>+${punkty(s.zadanie.pkt)} dla: ${esc(druzyna(s, s.zadanie.druzyna)?.nazwa)}</p>` : ""}</div>`,
+  odliczanie_start: s => `<div class="srodek"><div style="font-size:4rem;line-height:1.1">⏳</div><h1>Odliczanie!</h1><p>${s.ile_pytan} szybkich pytań, na każde 10 sekund. Trzy ostatnie są za dwa punkty.</p></div>`,
+  pojedynek_typy: s => { const p = s.pojedynek, para = p.druzyny.map(id => druzyna(s, id));
+    if (p.druzyny.includes(s.ja.druzyna)) return `<div class="srodek"><p class="mniej">${T("Grasz", "Gracie")} w pojedynku. Rywalizacja z:</p><h1>${esc(para.find(d => d.id !== s.ja.druzyna).nazwa)}</h1><p>Trzy szybkie pytania. Do zabrania jest ${punkty(p.stawka)}.</p></div>`;
+    return `<h1>Kto wygra pojedynek?</h1><p>Trafny typ to ${punkty(p.za_typ)}.</p>${para.map(d => `<button class="opcja ${s.moj_typ === d.id ? "wybrana" : ""}" data-typ="${d.id}">${kropka(d)}<span>${esc(d.nazwa)}<small>${punkty(d.punkty)}</small></span></button>`).join("")}${s.moj_typ ? `<p class="mniej">Typ przyjęty. ${T("Możesz", "Możecie")} go jeszcze zmienić.</p>` : ""}`; },
+  pojedynek_wynik: s => { const p = s.pojedynek, ja = s.ja.druzyna, gralem = p.druzyny.includes(ja), w = p.zwyciezca && druzyna(s, p.zwyciezca);
+    const ile = !w ? 0 : gralem ? ja === w.id ? p.ile : -p.ile : s.moj_typ === w.id ? p.za_typ : 0;
+    return `<div class="srodek"><p class="mniej">Pojedynek liderów</p><h1>${w ? `Wygrywa ${esc(w.nazwa)}` : "Remis"}</h1><div class="duze ${ile > 0 ? "dobrze" : ile < 0 ? "zle" : ""}">${zeZnakiem(ile)}</div>${!gralem && s.moj_typ && w ? `<p>${ile ? "Dobry typ!" : "Tym razem typ nietrafiony."}</p>` : ""}</div>`; },
+  mroz: s => `<div class="srodek"><div style="font-size:5rem;line-height:1.1">❄️</div><h1>${T("Mróz!", "Zamrożeni!")}</h1><p>Mrozi ${T("Cię", "Was")}: ${esc(sprawca(s)?.nazwa)}</p><div class="duze liczby" id="odwilz"></div><p class="mniej">Pytanie widać na telewizorze. ${T("Pomyśl, zaraz odpowiesz.", "Naradźcie się, zaraz odpowiecie.")}</p></div>`,
   zapowiedz: s => { const d = moja(s);
     return `<div class="srodek"><div style="font-size:4rem;line-height:1">${s.kategoria.ikona}</div><h1>${esc(s.kategoria.nazwa)}</h1><p class="mniej">${esc(s.kategoria.opis)}</p></div>
-      ${d.gra_jokera ? `<button class="guzik drugi" data-akcja="joker">Joker zagrany: punkty ×2. Cofnij</button>` : d.joker ? `<button class="guzik" data-akcja="joker">Zagraj jokera (punkty ×2)</button><p class="mniej" style="text-align:center">Macie jednego na całą grę.</p>` : `<p class="mniej" style="text-align:center">Joker już zużyty.</p>`}`; },
+      ${s.utrudnienie ? `<p class="regula">${s.utrudnienie.ikona} ${esc(s.utrudnienie.nazwa)}. ${esc(s.utrudnienie.opis)}</p>` : ""}
+      ${d.gra_jokera ? `<button class="guzik drugi" data-akcja="joker">Joker zagrany: punkty ×${d.mnoznik}. Cofnij</button>` : d.joker ? `<button class="guzik" data-akcja="joker">Zagraj jokera (punkty ×${d.mnoznik + 1})</button><p class="mniej" style="text-align:center">${T("Masz", "Macie")} jednego na całą grę.</p>` : `<p class="mniej" style="text-align:center">Joker już zużyty.</p>`}<div id="sabotaz" class="ramka" hidden></div>`; },
   pytanie: s => {
     const p = s.pytanie; if (!p) return "";
-    if (!s.gram) return `<div class="srodek"><h1>Dogrywka</h1><p>O zwycięstwo walczą liderzy. Trzymajcie kciuki.</p></div>`;
-    const glowa = `${p.autor ? `<p class="mniej">Pytanie od: ${esc(p.autor)}. Autor nie podpowiada.</p>` : ""}${p.tresc ? `<p class="pytanie">${esc(p.tresc)}</p>` : ""}${p.emoji ? `<div class="emoji">${esc(p.emoji)}</div>` : ""}${p.efekt ? `<p class="mniej">Zdjęcie oddala się na telewizorze.</p>` : p.zdjecie ? `<img class="foto" src="/zdjecie/${p.zdjecie}" alt="">` : ""}`;
+    if (!s.gram && s.tryb === "pojedynek") return `<div class="srodek"><h1>Pojedynek trwa</h1><p>${s.moj_typ ? `${T("Trzymasz", "Trzymacie")} kciuki za: <b>${esc(druzyna(s, s.moj_typ).nazwa)}</b>` : T("Patrz na telewizor.", "Patrzcie na telewizor.")}</p></div>`;
+    if (!s.gram) return `<div class="srodek"><h1>Dogrywka</h1><p>O zwycięstwo walczą liderzy. ${T("Trzymaj", "Trzymajcie")} kciuki.</p></div>`;
+    const kto = sprawca(s);
+    const glowa = `${p.odliczanie ? `<p class="mniej">${p.odliczanie}… za ${punkty(p.pkt)}</p>` : ""}${s.zamet ? `<p class="regula">🌀 Zamęt! Miesza ${T("Ci", "Wam")}: ${esc(kto?.nazwa)}</p>` : ""}${s.utrudnienie?.id === "pudlo" ? `<p class="mniej">💥 Zła odpowiedź zabiera punkt. Puste pole nic nie kosztuje.</p>` : ""}${p.autor ? `<p class="mniej">Pytanie od: ${esc(p.autor)}. Autor nie podpowiada.</p>` : ""}${p.tresc ? `<p class="pytanie">${esc(p.tresc)}</p>` : ""}${p.emoji ? `<div class="emoji">${esc(p.emoji)}</div>` : ""}${p.efekt ? `<p class="mniej">Zdjęcie oddala się na telewizorze.</p>` : p.zdjecie ? `<img class="foto" src="/zdjecie/${p.zdjecie}" alt="">` : ""}`;
     const pole = (nazwa, etykieta, tryb = "text") => `<label>${etykieta}<input type="text" name="${nazwa}" inputmode="${tryb}" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`;
     const forma = pola => `<form data-form="odpowiedz" style="display:grid;gap:.9rem">${pola}<button class="guzik">Zatwierdź</button></form>`;
     const opcje = () => p.opcje.map((o, i) => `<button class="opcja" data-tresc="${i}"><i>${LITERY[i]}</i>${esc(o)}</button>`).join("");
     let w = {
       abcd: () => opcje(),
       pf: () => `<button class="opcja" data-tresc="true"><i>✓</i>Prawda</button><button class="opcja" data-tresc="false"><i>✗</i>Fałsz</button>`,
-      tekst: () => forma(pole("tekst", "Wasza odpowiedź")),
-      wskazowki: () => (p.opcje ? opcje() : forma(pole("tekst", "Wasza odpowiedź"))) + `<p class="mniej">Macie jedną próbę. Im wcześniej, tym więcej punktów.</p>`,
-      liczba: () => forma(pole("tekst", p.jednostka ? `Wasza liczba (${esc(p.jednostka)})` : "Wasza liczba", "decimal")),
+      tekst: () => forma(pole("tekst", T("Twoja odpowiedź", "Wasza odpowiedź"))),
+      wskazowki: () => (p.opcje ? opcje() : forma(pole("tekst", T("Twoja odpowiedź", "Wasza odpowiedź")))) + `<p class="mniej">${T("Masz", "Macie")} jedną próbę. Im wcześniej, tym więcej punktów.</p>`,
+      liczba: () => forma(pole("tekst", T("Twoja liczba", "Wasza liczba") + (p.jednostka ? ` (${esc(p.jednostka)})` : ""), "decimal")),
       audio: () => forma(pole("tytul", "Tytuł") + pole("wykonawca", "Wykonawca")),
-      kolejnosc: () => `<p class="mniej">Dotykajcie po kolei: ${esc(p.od)} → ${esc(p.do)}</p>${p.elementy.map((o, i) => `<button class="opcja" data-element="${i}"><i></i>${esc(o)}</button>`).join("")}<button class="guzik" data-uklad disabled>Zatwierdź kolejność</button>`,
+      kolejnosc: () => `<p class="mniej">${T("Dotykaj", "Dotykajcie")} po kolei: ${esc(p.od)} → ${esc(p.do)}</p>${p.elementy.map((o, i) => `<button class="opcja" data-element="${i}"><i></i>${esc(o)}</button>`).join("")}<button class="guzik" data-uklad disabled>Zatwierdź kolejność</button>`,
     }[p.typ]();
     return glowa + w + `<div id="druzynowa" hidden></div>`;
   },
-  odpowiedz: s => { const o = s.odpowiedzi[s.ja.druzyna], p = s.pytanie;
+  odpowiedz: s => { const o = s.odpowiedzi[s.ja.druzyna], p = s.pytanie, pkt = o ? o.pkt + (o.z_kieszeni || 0) : 0;
+    if (o && s.tryb === "pojedynek") return `<div class="srodek"><div class="duze ${o.pelna ? "dobrze" : "zle"}">${o.pelna ? "✓" : "✗"}</div><p class="mniej">Poprawna odpowiedź</p><h2>${esc(p.poprawna)}</h2><p>Stan pojedynku: <b>${s.pojedynek.wynik[s.ja.druzyna]}:${s.pojedynek.wynik[s.pojedynek.druzyny.find(id => id !== s.ja.druzyna)]}</b></p></div>`;
     if (!o) return `<div class="srodek"><p class="mniej">Poprawna odpowiedź</p><h1>${esc(p.poprawna)}</h1></div>`;
-    return `<div class="srodek"><div class="duze ${o.pkt > 0 ? "dobrze" : "zle"}">${zeZnakiem(o.pkt)}</div><p class="mniej">Poprawna odpowiedź</p><h2>${esc(p.poprawna)}</h2>
-      <p class="mniej">Wasza: ${o.tekst === null ? "brak" : esc(o.tekst)}${o.roznica ? ` (różnica ${esc(o.roznica)})` : ""}</p>${o.odwolanie ? `<p><b>Odwołanie ${o.odwolanie}</b></p>` : ""}</div>
-      ${s.moge_sie_odwolac ? `<button class="guzik drugi" data-akcja="odwolaj">To powinno być uznane! Odwołaj się</button>` : ""}`; },
+    return `<div class="srodek"><div class="duze ${pkt > 0 ? "dobrze" : "zle"}">${zeZnakiem(pkt)}</div>
+      ${o.skradzione ? `<p><b>🧤 ${punkty(o.skradzione)} z ${T("Twojej", "Waszej")} kieszeni ma teraz: ${esc(druzyna(s, o.zlodziej)?.nazwa)}</b></p>` : ""}${o.z_kieszeni ? `<p><b>🧤 W tym z cudzej kieszeni: ${o.z_kieszeni}</b></p>` : ""}${o.pierwsza ? `<p><b>⚡ Najszybsza dobra odpowiedź: +1</b></p>` : ""}<p class="mniej">Poprawna odpowiedź</p><h2>${esc(p.poprawna)}</h2>
+      <p class="mniej">${T("Twoja", "Wasza")}: ${o.tekst === null ? "brak" : esc(o.tekst)}${o.roznica ? ` (różnica ${esc(o.roznica)})` : ""}</p>${o.odwolanie ? `<p><b>Odwołanie ${o.odwolanie}</b></p>` : ""}</div>
+      ${s.moge_sie_odwolac ? `<button class="guzik drugi" data-akcja="odwolaj">To powinno być uznane! Odwołaj się</button>` : ""}<div id="sabotaz" class="ramka" hidden></div>`; },
   odwolanie: s => { const d = s.druzyny.find(x => x.id === s.odwolanie.druzyna);
     const w = `<h1>Uznać odpowiedź?</h1><div class="ramka"><p class="mniej">${esc(d.nazwa)}</p><h2>${esc(s.odwolanie.tekst)}</h2><p class="mniej">Poprawna</p><h2>${esc(s.pytanie.poprawna)}</h2></div>`;
-    const swoje = s.moge_sie_odwolac ? `<button class="guzik drugi" data-akcja="odwolaj">Wy też chcecie się odwołać?</button>` : "";
-    if (!s.glosuje) return w + `<p style="text-align:center">Pozostali głosują nad Waszą odpowiedzią.</p>`;
+    const swoje = s.moge_sie_odwolac ? `<button class="guzik drugi" data-akcja="odwolaj">${T("Też chcesz", "Wy też chcecie")} się odwołać?</button>` : "";
+    if (!s.glosuje) return w + `<p style="text-align:center">Pozostali głosują nad ${T("Twoją", "Waszą")} odpowiedzią.</p>`;
     return w + `<div class="obok"><button class="guzik tak" data-glos="true" ${s.moj_glos === true ? "disabled" : ""}>Uznać</button><button class="guzik nie" data-glos="false" ${s.moj_glos === false ? "disabled" : ""}>Odrzucić</button></div>${s.moj_glos === null ? "" : `<p style="text-align:center">Głos oddany.</p>`}${swoje}`; },
-  wyniki: s => `<h1>Po ${s.runda}. rundzie</h1>${tabela(s)}`,
+  wyniki: s => `<h1>${s.tryb === "odliczanie" ? "Po odliczaniu" : `Po ${s.runda}. rundzie`}</h1>${tabela(s)}`,
   final_zaklad: s => { const m = s.maks_zaklad, z = s.zaklad ?? Math.ceil(m / 2);
-    return `<h1>Ile stawiacie?</h1><p>Temat: <b>${esc(s.temat)}</b></p><div class="srodek" style="width:100%"><div class="duze liczby" id="stawka">${z}</div><input type="range" id="suwak" min="0" max="${m}" value="${z}" aria-label="Stawka"></div>
+    return `<h1>Ile ${T("stawiasz", "stawiacie")}?</h1><p>Temat: <b>${esc(s.temat)}</b></p><div class="srodek" style="width:100%"><div class="duze liczby" id="stawka">${z}</div><input type="range" id="suwak" min="0" max="${m}" value="${z}" aria-label="Stawka"></div>
       <div class="obok"><button class="guzik drugi" data-stawka="0">0</button><button class="guzik drugi" data-stawka="${Math.ceil(m / 2)}">połowa</button><button class="guzik drugi" data-stawka="${m}">wszystko</button></div>
-      <button class="guzik" data-postaw>Stawiamy</button><div id="druzynowa" hidden></div>`; },
+      <button class="guzik" data-postaw>${T("Stawiam", "Stawiamy")}</button><div id="druzynowa" hidden></div>`; },
   koniec: s => { const r = kolejno(s), m = r.findIndex(d => d.punkty === moja(s).punkty) + 1;
-    return `<div class="srodek"><p class="mniej">Wasze miejsce</p><div class="duze ${m === 1 ? "dobrze" : ""}">${m}.</div><h2>${m === 1 ? "Wygraliście! Szampan się należy" : "Dobra gra!"}</h2></div>${tabela(s)}${s.ja.pilot ? `<button class="guzik drugi" data-akcja="od_nowa">Zagrajmy jeszcze raz</button>` : ""}`; },
+    return `<div class="srodek"><p class="mniej">${T("Twoje", "Wasze")} miejsce</p><div class="duze ${m === 1 ? "dobrze" : ""}">${m}.</div></div>${tabela(s)}${s.ja.pilot ? `<button class="guzik drugi" data-akcja="od_nowa">Zagrajmy jeszcze raz</button>` : ""}`; },
 };
+const druzyna = (s, id) => s.druzyny.find(d => d.id === id);
+const sprawca = s => druzyna(s, s.ataki?.find(a => a.cel === s.ja.druzyna)?.kto);
 const kolejno = s => [...s.druzyny].sort((a, b) => b.punkty - a.punkty);
 const tabela = s => `<div class="ramka">${kolejno(s).map((d, i, r) => `<div class="wiersz ${d.id === s.ja.druzyna ? "moj" : ""}">${kropka(d)}<span>${r.findIndex(x => x.punkty === d.punkty) + 1}. ${esc(d.nazwa)}</span><b class="liczby">${d.punkty}</b></div>`).join("")}</div>`;
 
@@ -167,10 +210,36 @@ function rysuj(s) {
     if (s.faza === "pytanie" && s.moja && !s.pauza && s.ja?.druzyna) przywroc(s);
   }
   const d = moja(s);
-  wstaw("pasek", d ? `${kropka(d)}<span class="nazwa">${esc(d.nazwa)}</span>${d.gra_jokera ? "<span>×2</span>" : ""}<span class="pkt">${s.faza === "poczekalnia" ? esc(s.ja.imie) : punkty(d.punkty)}</span>` : "Sylwestrowy pubquiz");
+  wstaw("pasek", d ? `${kropka(d)}<span class="nazwa">${esc(d.nazwa)}</span>${d.mnoznik > 1 ? `<span>×${d.mnoznik}</span>` : ""}${s.utrudnienie ? `<span>${s.utrudnienie.ikona}</span>` : ""}<span class="pkt">${s.faza !== "poczekalnia" ? punkty(d.punkty) : s.solo ? "" : esc(s.ja.imie)}</span>` : "Sylwestrowy pubquiz");
+  $("ekran").classList.toggle("zamet", s.faza === "pytanie" && !!s.zamet);
+  odwilz = s.mroz > 0 && !s.pauza ? performance.now() + s.mroz * 1000 : 0;
   pokazDruzynowa(s);
+  pokazSabotaz(s);
   pokazPilota(s);
 }
+let karta = null, kartaKlucz = null, odwilz = 0;
+function pokazSabotaz(s) {      // osobno od reszty ekranu, żeby cudze ruchy nie kasowały wybranej karty
+  const pole = $("sabotaz"); if (!pole) return;
+  if (kartaKlucz !== s.klucz) { kartaKlucz = s.klucz; karta = null; }
+  const b = s.sabotaz; let t = "";
+  if (b?.zagrany) t = `<div class="wiersz"><span>${b.zagrany.ikona} <b>${esc(b.zagrany.nazwa)}</b> → ${esc(druzyna(s, b.zagrany.cel)?.nazwa)}</span><button data-cofnij>Cofnij</button></div><p class="mniej">Wyjdzie na jaw, gdy pojawi się pytanie.</p>`;
+  else if (b?.karty.length && !b.cele.length) t = `<p class="mniej">🃏 Karty sabotażu: teraz nie ma kogo zaatakować.</p>`;
+  else if (b?.karty.length) {
+    const k = b.karty.find(x => x.id === karta);
+    t = k ? `<p><b>${k.ikona} ${esc(k.nazwa)}: na kogo?</b></p>${b.cele.map(id => druzyna(s, id)).map(d => `<button class="opcja" data-cel="${d.id}">${kropka(d)}${esc(d.nazwa)}</button>`).join("")}<button class="guzik drugi" data-karta="">Wróć</button>`
+      : `<p><b>${T("Przeszkodź", "Przeszkodźcie")} komuś w następnym pytaniu</b></p>${b.karty.map(k => `<button class="opcja" data-karta="${k.id}"><span class="ikona">${k.ikona}</span><span>${esc(k.nazwa)}<small>${esc(k.opis)}</small></span></button>`).join("")}`;
+  }
+  pole.hidden = !t; if (pole.dataset.t !== t) { pole.dataset.t = t; pole.innerHTML = t; }
+}
+setInterval(() => {              // zamęt: odpowiedzi co chwilę zamieniają się miejscami
+  if (!stan?.zamet || stan.faza !== "pytanie" || stan.pauza) return;
+  const opcje = [...document.querySelectorAll("#ekran .opcja")];
+  if (opcje.length < 2) return;
+  const stare = opcje.map(o => +o.style.order || 0), miejsca = opcje.map((_, i) => i + 1);
+  do for (let i = miejsca.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [miejsca[i], miejsca[j]] = [miejsca[j], miejsca[i]]; }
+  while (miejsca.every((m, i) => m === (stare[i] || i + 1)));
+  opcje.forEach((o, i) => { o.style.order = miejsca[i]; });
+}, 1500);
 function przywroc(s) {          // powrót do pytania po pauzie albo odświeżeniu strony
   const t = s.moja.tresc, f = document.querySelector("[data-form=odpowiedz]");
   if (f && t !== null) for (const pole of f.querySelectorAll("input")) pole.value = typeof t === "object" ? t[pole.name] : String(t).replace(".", s.pytanie.typ === "liczba" ? "," : ".");
@@ -182,7 +251,7 @@ function pokazDruzynowa(s) {
   let t = "";
   if (s.faza === "final_zaklad" && s.zaklad !== null && s.zaklad !== undefined) t = `Postawione: <b>${s.zaklad}</b>`;
   if (s.faza === "pytanie" && s.moja) {
-    t = s.moja.gotowe ? `Zatwierdzone (${esc(s.moja.kto)}): <b>${esc(s.moja.opis)}</b>` : `${esc(s.moja.kto)} wpisuje: <b>${esc(s.moja.opis)}</b>`;
+    t = s.moja.gotowe ? `Zatwierdzone${s.solo ? "" : ` (${esc(s.moja.kto)})`}: <b>${esc(s.moja.opis)}</b>` : s.solo ? "" : s.zamet ? `${esc(s.moja.kto)} wpisuje…` : `${esc(s.moja.kto)} wpisuje: <b>${esc(s.moja.opis)}</b>`;
     if (s.pytanie?.opcje || s.pytanie?.typ === "pf") document.querySelectorAll("[data-tresc]").forEach(b => b.classList.toggle("wybrana", b.dataset.tresc === String(s.moja.tresc)));
     if (s.pytanie?.typ === "wskazowki" && s.moja.gotowe) document.querySelectorAll("form input, form button, .opcja").forEach(x => { x.disabled = true; });
   }
@@ -209,6 +278,12 @@ document.addEventListener("click", async e => {
     if (b.classList.contains("pewne")) { wstaw("pilot", ""); wyslij({akcja: d.pewne}); }
     else { b.classList.add("pewne"); const stary = b.textContent; b.textContent = "Na pewno?"; setTimeout(() => { b.classList.remove("pewne"); b.textContent = stary; }, 2500); }
   } else if (d.akcja) wyslij({akcja: d.akcja});
+  else if ("karta" in d) { karta = d.karta || null; pokazSabotaz(stan); }
+  else if (d.typ) wyslij({akcja: "typuj", id: d.typ});
+  else if (d.cel) wyslij({akcja: "sabotaz", karta, cel: d.cel});
+  else if ("cofnij" in d) { karta = null; wyslij({akcja: "sabotaz"}); }
+  else if (d.solo) wyslij({akcja: "solo", tak: d.solo === "true"});
+  else if (d.atrakcje) wyslij({akcja: "atrakcje", tak: d.atrakcje === "true"});
   else if (d.druzyna) wyslij({akcja: "druzyna", id: d.druzyna});
   else if ("zmien" in d) { ekranKlucz = "zmiana"; $("ekran").innerHTML = EKRANY.druzyny(stan) ; zmieniam = true; }
   else if (d.rundy) wyslij({akcja: "rundy", ile: +d.rundy});
@@ -266,6 +341,11 @@ document.addEventListener("click", e => { if (e.target.closest("[data-druzyna]")
 (function zegar() {
   requestAnimationFrame(zegar);
   if (!stan) return;
+  if (odwilz) {
+    const ile = (odwilz - performance.now()) / 1000;
+    if ($("odwilz")) $("odwilz").textContent = Math.max(0, Math.ceil(ile));
+    if (ile <= 0) { odwilz = 0; pobierz(true); }
+  }
   const brak = stan.zostalo === null || !stan.ja || !stan.ja.druzyna;
   $("czas").style.visibility = brak ? "hidden" : "visible";
   if (brak) return;
